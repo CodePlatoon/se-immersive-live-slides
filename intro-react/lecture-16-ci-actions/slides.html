@@ -287,10 +287,10 @@ git push</pre><p style="margin:6px 0 0">Push this <b>before</b> the ruleset (sli
   <h2>The chain, on a real repo</h2>
   <table class="dbt small">
     <tr><th>What happened</th><th>cypress-run</th><th>deploy</th><th>Live site</th></tr>
-    <tr><td>push: add <code>ci-cd.yml</code>, delete <code>deploy.yml</code></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43912603450" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43912603450" target="_blank" rel="noopener">✓ deployed</a></td><td>updated</td></tr>
-    <tr><td>push: "Make Shiny" → "Shine"</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43912868016" target="_blank" rel="noopener">✗ 2 tests fail</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43912868016" target="_blank" rel="noopener">skipped</a></td><td>unchanged</td></tr>
-    <tr><td>pull request: the fix</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43913199303" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43913199303" target="_blank" rel="noopener">skipped (a PR)</a></td><td>unchanged</td></tr>
-    <tr><td>merge into main</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43913474607" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43913474607" target="_blank" rel="noopener">✓ deployed</a></td><td>updated</td></tr>
+    <tr><td>push: add <code>ci-cd.yml</code>, delete <code>deploy.yml</code></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103057661" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103057661" target="_blank" rel="noopener">✓ deployed</a></td><td>updated</td></tr>
+    <tr><td>push: "Make Shiny" → "Shine"</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103448420" target="_blank" rel="noopener">✗ 2 tests fail</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103448420" target="_blank" rel="noopener">skipped</a></td><td>unchanged</td></tr>
+    <tr><td>pull request: the fix</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103794923" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103794923" target="_blank" rel="noopener">skipped (a PR)</a></td><td>unchanged</td></tr>
+    <tr><td>merge into main</td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48104111553" target="_blank" rel="noopener">✓ success</a></td><td><a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48104111553" target="_blank" rel="noopener">✓ deployed</a></td><td>updated</td></tr>
   </table>
   <p class="bottomline">Red tests or a pull request = no deploy. That's the point.</p>
   <aside class="notes">
@@ -389,7 +389,7 @@ git push -u origin rename-shiny</pre>
     <p><b>Box 2:</b> line 18 of src/components/PokeSearch/PokeCard.jsx, in <code>{shiny ? 'Make Normal' : 'Make Shiny'}</code>, change only <code>'Make Shiny'</code>. Then the three commands. GitHub shows a yellow <b>Compare &amp; pull request</b> banner: click it, then <b>Create pull request</b>.</p>
     <p><b>What they should find:</b> 2 tests fail ("makes only one card shiny", "keeps a card shiny when another card is removed"): <i>Expected to find content: 'Make Shiny'</i>. The deploy job is skipped (it's a PR). The fix: rename it back (or update the tests), commit, <code>git push</code>: the check turns green. Merging it = a push to main = a deploy.</p>
     <p>Rehearsed: from a lecture-1 repo, box 1 + the two line edits + box 2 all work, and the result matches <code>unit-9-lecture-2-ci-actions</code> except the repo name.</p>
-    <p>Backup: the red run in CodePlatoon/pokemon-app (<a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/43912868016" target="_blank" rel="noopener">run 43912868016</a>); log kept until about Feb 14, 2027. Windows PowerShell: type the <code>\</code> line as one line.</p></aside>
+    <p>Backup: the red run in CodePlatoon/pokemon-app (<a href="https://github.com/CodePlatoon/pokemon-app/actions/runs/48103448420" target="_blank" rel="noopener">run 48103448420</a>); log kept until about Feb 14, 2027. Windows PowerShell: type the <code>\</code> line as one line.</p></aside>
 </section>
 
 <section class="slide" data-seg="Wrap up" data-at="35">
