@@ -36,6 +36,5 @@ Every folder is one lecture site, served by GitHub Pages at `https://codeplatoon
 | [CodePlatoon/pokemon-app](https://github.com/CodePlatoon/pokemon-app) | React unit 9: deploy and CI/CD with Actions |
 | [CodePlatoon/pokesearch](https://github.com/CodePlatoon/pokesearch) | React unit 9: GitHub Pages deploy |
 | [CodePlatoon/recipe-finder-demo](https://github.com/CodePlatoon/recipe-finder-demo) | React review video |
-| [CodePlatoon/ticked-handoff](https://github.com/CodePlatoon/ticked-handoff) | Building Applications: the class's Ticked app for the next instructor |
 
 The sites are plain static files: open any folder's `index.html` through a local web server, for example `python3 -m http.server` from this folder, then visit `http://localhost:8000/<folder>/`.
