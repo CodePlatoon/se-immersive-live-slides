@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2 · Supabase Authentication</title>
+<link rel="stylesheet" href="../shared/deck.css">
+<style> pre b.ours { color: #ffe76a; font-weight: 400; } </style>
+</head>
+<body data-minutes="40">
+<div class="stage">
+
+<!-- ============ OPEN (0–2) ============ -->
+<section class="slide title" data-seg="Open" data-at="0">
+  <div class="kicker">Building Applications · Authentication · Part 2 of 2</div>
+  <h1>Supabase authentication</h1>
+  <p class="sub">Back up, rebuild the tables for logins, then two phased prompts. By the end, Ticked knows who you are.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Today we back up, rebuild the tables for logins, and give Claude two phased prompts. By the end, Ticked knows who you are.</p>
+    <p><b>Before class</b> (demo-kit/RUNBOOK.md): Confirm email is OFF (done in Lecture 1). Authentication → Users is empty. <code>~/demos/ticked</code> is committed (<code>git status</code> clean). Ticked's dev server is <b>not</b> running.</p>
+    <p>One terminal in <code>~/demos/ticked</code> (the root, where <code>.mcp.json</code> is). Tabs: Supabase Table Editor, this deck, the "What comes back?" page, <code>demo-kit/prompts.md</code>. Press <b>T</b>.</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Open" data-at="1">
+  <h2>Today</h2>
+  <ol class="steps">
+    <li>Back up all five tables, then drop them</li>
+    <li>Supabase prompt: users ↔ auth, RLS, rebuild. Check each step.</li>
+    <li>Vite + React prompt: Register, Log in, Log out, "who am I?"</li>
+    <li>Two accounts, two browsers: each sees only their own</li>
+  </ol>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The agenda: back up and drop, the Supabase prompt, the React prompt, then verify.</p>
+    <p>"Lecture 1 was the why. Today is the how. It's the same pattern every time you add something big: understand it, fix the data first, map the workflows, then give Claude a phased prompt with checks built in."</p>
+  </aside>
+</section>
+
+<!-- ============ THE PLAN (2–4) ============ -->
+<section class="slide diagram" data-seg="The plan" data-at="2">
+  <img src="../diagrams/AU2-01-auth-model.png" alt="Register or log in writes to auth.users, which Supabase manages. A trigger copies each new user into public.users. projects and tasks point to public.users through user_id. tags are shared and task_tags follow their task. RLS policies on every table use auth.uid() equals user_id, and auth.uid() comes from the access token.">
+  <div class="src">diagrams/AU2-01-auth-model.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> A picture of the new model: how logins connect to our users table.</p>
+    <ul>
+      <li><code>auth.users</code>: Supabase's table. Emails, password hashes. Our code never writes to it.</li>
+      <li><code>public.users</code>: OUR table, a mirror. Same <code>id</code>, plus what the app shows (the name).</li>
+      <li><b>Trigger:</b> code in the database that runs by itself when something happens. "When a row is added to auth.users, add one to public.users."</li>
+      <li><b>RLS:</b> <code>auth.uid() = user_id</code>. Lecture 1: <code>auth.uid()</code> is the <code>sub</code> from the token.</li>
+    </ul>
+    <p>"Everything else depends on this being right, so we do the database first."</p>
+  </aside>
+</section>
+
+<!-- ============ BACK UP + DROP (4–8) ============ -->
+<section class="slide" data-seg="Back up, then drop" data-at="4">
+  <h2>Live: back up, then drop</h2>
+  <div class="cols">
+    <ol class="small">
+      <li>Table Editor → <b>users</b> → <b>Export → Export to CSV</b></li>
+      <li>Same for <b>projects, tags, tasks, task_tags</b></li>
+      <li>Save them in <code>supabase/backups/</code><br><span class="muted">users_backup_2026-10-19.csv …</span></li>
+      <li>Claude drops the tables (SQL first, you approve)</li>
+    </ol>
+    <div class="card blue">
+      <h3>Never drop what you can't restore</h3>
+      <p class="small">The backups are also context: Claude reads them to see what our data looks like.</p>
+    </div>
+  </div>
+  <pre style="font-size:19px; margin-top:28px">I backed up all five tables to CSV in supabase/backups/. Using the Supabase MCP, drop every
+table in the public schema (users, projects, tags, tasks, task_tags) and the
+create_task_with_tags function, so the project is empty. Show me the SQL first and wait for
+my approval.</pre>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We back up all five tables to CSV, then drop them.</p>
+    <p><b>** LIVE, about 4 minutes. **</b> The curriculum shows users and tasks; Ticked has five tables, so export all five. <code>mkdir -p supabase/backups</code> in the root and move the CSVs from Downloads.</p>
+    <p>Then in Claude (root, <code>/model</code> → Opus), paste the drop prompt (on the slide; also in <code>demo-kit/prompts.md</code>). It's ours, not the curriculum's: the curriculum assumes you've already emptied the project, and its prompt (next slide) says "I've currently deleted all tables". This is that step. Read the SQL out loud: <code>drop table … cascade</code> and the function. Approve. Table Editor: empty.</p>
+    <p><b>Approve only if</b> the SQL drops the 5 tables (<code>cascade</code> is fine) and <code>create_task_with_tags</code>. Nothing else.</p>
+    <p><b>If Claude asks "drop <code>rls_auto_enable()</code> too?" → NO, keep it.</b> It came with the Supabase project, not with Ticked. It turns RLS on for every new table, which is what we want when Claude rebuilds them. Say: <i>"Keep rls_auto_enable(). Only drop the five tables and create_task_with_tags."</i> Same for any function we didn't write.</p>
+    <p>"The dev rules from Friday go with the tables. Good riddance."</p>
+    <p><b>Backup:</b> <code>demo-kit/drop-tables.sql</code> in the SQL Editor.</p>
+  </aside>
+</section>
+
+<!-- ============ SUPABASE PROMPT (8–17) ============ -->
+<section class="slide" data-seg="The Supabase prompt" data-at="8">
+  <h2>The Supabase prompt</h2>
+  <p class="muted" style="font-size:19px; margin:-14px 0 8px">The curriculum's prompt, our paths in bold, <b style="color:#b8860b">our block in yellow</b>.</p>
+  <pre style="font-size:14px; line-height:1.35; padding:16px 24px; white-space:pre-wrap">I have confirmed my application works well with this type of database schema and am now ready
+to implement authentication methods to my project.
+
+I would like you to take a look at the following resources:
+
+1. User Journey can be found: <b>front-end/app_outline/user_journey.md</b>
+2. The current supabase schema is as follows: <b>supabase/schema.sql</b>
+3. The current testing data I've populated while ensuring this works is here: <b>supabase/backups/</b>
+
+You should know that I've currently deleted all tables existing in my project and it is now an empty project.
+
+Using these resources as context I would like you to conduct the following:
+
+1. alter the user table function as an authentication table
+2. ensure proper RLS policies are set where a user can only view the tasks they own.
+3. recreate my database tables on supabase
+
+After conducting each action, pause and ask for confirmation that your actions worked correctly
+before proceeding to the next step.
+
+<b class="ours">Also for this project:
+- Order: users, then the tables, then the RLS policies, then the function.
+- users.id is the auth.users id. A trigger on auth.users creates the profile at sign-up (that trigger is fine to add). Keep name and email.
+- projects.user_id and tasks.user_id: not null, default auth.uid(), on delete cascade. The app will never send a user id.
+- RLS: own rows only, for every action. A task can only use my own project, and task_tags only my own tasks. No anon access. Tags: any signed-in user can read and add them, but not edit or delete.
+- Start with empty tables. Don't re-import the backups: their rows belong to a Demo User who has no login.
+- Recreate create_task_with_tags (my front end calls it): no p_user_id, security invoker, executable by authenticated only.
+- Keep rls_auto_enable(). Database only: don't change the front end, that's my next prompt.
+- Before applying each step, show me the complete SQL. When you're done, rewrite supabase/schema.sql to match, header comments included.</b>
+
+Do you have any questions before executing this task?</pre>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We read the Supabase prompt and paste it in.</p>
+    <p><b>** LIVE. **</b> Same Claude session, in the root ("the directory running your supabase project": <code>.mcp.json</code> moved there on Friday). Paste from <code>demo-kit/prompts.md</code>; the bold parts are our paths.</p>
+    <p>Point at two lines: <b>"pause and ask for confirmation"</b> (we check every step) and <b>"Do you have any questions"</b> (it plans before it acts).</p>
+    <p><b>The yellow block is ours.</b> The curriculum's prompt is word for word above it. Our block answers what Claude asked in the dry run (order, backups, tags, <code>user_id</code>), and adds the one thing the curriculum misses for Ticked: rebuild <code>create_task_with_tags</code>. The drop step removed it, and <code>db.js</code> calls it to save a task. Without it, adding a task fails later. "Good prompts answer the questions before they're asked."</p>
+    <p><b>Its questions:</b> answer with the "Likely questions" block in <code>prompts.md</code>. The big ones:</p>
+    <ul>
+      <li>name comes from the sign-up form;</li>
+      <li><code>user_id</code> defaults to <code>auth.uid()</code>, not null;</li>
+      <li>tags shared;</li>
+      <li><b>don't re-import the backups</b> (the Demo User has no login);</li>
+      <li>update <code>supabase/schema.sql</code> when done.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The Supabase prompt" data-at="10">
+  <h2>Claude's questions: what we pick</h2>
+  <table class="dbt small">
+    <tr><th>Claude asks</th><th>Pick</th><th>Why</th></tr>
+    <tr><td>How should <code>public.users</code> work as the auth table?</td><td><b>Profile linked to auth</b></td><td><code>users.id</code> = the <code>auth.users</code> id. A trigger makes the row. Delete the account → the profile goes too</td></tr>
+    <tr><td>What happens to the backup CSV data?</td><td><b>Start empty</b></td><td>Every row belongs to the Demo User, who has no login. The CSVs stay in <code>supabase/backups/</code></td></tr>
+    <tr><td>Tags: what RLS rules?</td><td><b>Shared, any signed-in user</b></td><td>Tags have no <code>user_id</code>. Tag links (<code>task_tags</code>) follow the owner of their task</td></tr>
+    <tr><td>Policies need tables first. What order?</td><td><b>Users → tables → RLS</b></td><td>Still pauses after each step. The tables start locked (RLS on, no policies)</td></tr>
+  </table>
+  <p class="bottomline">At the tables pause, check one thing: <code>user_id</code> has <code>default auth.uid()</code>. The app never sends it.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The questions Claude will ask, and what we pick.</p>
+    <p><b>With our "Also for this project" block, Claude should ask fewer of these, maybe none.</b> If it still asks, the answers are the same.</p>
+    <p><b>Dry run 2 (with the block) asked 5 different ones.</b> Answers: (1) trigger on <code>auth.users</code>: <b>yes</b>, that's the exception to "only my tables"; (2) keep email in <code>public.users</code>: <b>keep it</b> (no "change email" feature); (3) ownership checks on project_id and task_tags: <b>yes</b>; (4) tags read and add only: <b>yes</b>; (5) who updates <code>db.js</code>: <b>separate task</b>, the React prompt. The block now answers all five, so expect fewer.</p>
+    <p><b>Claude asked these four in the dry run</b> (a tabbed question box: Users table, Backup data, Tags, Order, Submit). All four answers are its <b>Recommended</b> option, option 1. The wording changes from run to run; if a question is different, use the "Likely questions" block in <code>prompts.md</code>.</p>
+    <ul>
+      <li><b>Users table → 1 Profile linked to auth.</b> Its preview: <code>id uuid primary key references auth.users(id) on delete cascade</code>, name, email unique, created_at. Scroll the preview ("3 lines hidden") to check the trigger is mentioned. Not "block deletes" (deleting an account would fail). Not "drop public.users" (the app shows <code>profile.name</code>, and tasks point at it).</li>
+      <li><b>Backup data → 1 Start empty.</b> Option 2 "restore after sign-up" works, but it loads test junk ("qa-tag", duplicate tasks) and takes time we don't have. The backups were a safety net and context.</li>
+      <li><b>Tags → 1 Shared.</b> Matches Ticked: tags are a shared list everyone picks from. Per-user tags would change the app.</li>
+      <li><b>Order → 1 Users → tables → RLS.</b> Claude is right: you can't write a policy for a table that doesn't exist. Option 2 (all at once) skips the pauses, and the pauses are the point of the prompt. Slide 9's pause checks are in this order.</li>
+    </ul>
+    <p>Then <b>Submit</b>. (The question box doesn't take notes. Fix anything missing at the pauses instead.)</p>
+    <p><b>At the tables pause (step 2), read the SQL for these.</b> If one is missing, tell Claude before "Confirmed, continue":</p>
+    <ul>
+      <li><code>projects.user_id</code> and <code>tasks.user_id</code>: <code>not null default auth.uid()</code>. Missing → "Add default auth.uid() to projects.user_id and tasks.user_id." Without it the app has to send a user id, and saving a task fails.</li>
+      <li><code>create_task_with_tags</code> has no <code>p_user_id</code>. Missing → "Remove p_user_id; the owner comes from auth.uid()."</li>
+      <li>At the end: "Replace supabase/schema.sql with the new schema" if it hasn't.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The Supabase prompt" data-at="11">
+  <h2>What Claude is writing</h2>
+  <div class="cols">
+    <pre style="font-size:18px"><span class="c">-- the trigger: auth.users → public.users</span>
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row
+  execute function public.handle_new_user();
+
+<span class="c">-- every task gets its owner from the token</span>
+user_id uuid not null default auth.uid()</pre>
+    <pre style="font-size:18px"><span class="c">-- the curriculum's policy</span>
+create policy "Users can view own tasks"
+  on tasks
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+<span class="c">-- + insert, update, delete:
+-- the same check</span></pre>
+  </div>
+  <p class="bottomline">The app never sends a user id. The token does.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> What Claude is writing: the trigger and the rules.</p>
+    <p>While Claude works. Compare these with what Claude actually shows you: names will differ, the ideas shouldn't.</p>
+    <ul>
+      <li><b>Trigger:</b> <code>handle_new_user</code> is <code>security definer</code>: it runs as the database owner, because the new user can't insert into <code>public.users</code> yet.</li>
+      <li><b><code>default auth.uid()</code>:</b> the database fills in the owner from the token. On Friday the app had to send the Demo User's id; now it can't lie about who it is.</li>
+      <li><b>Policy:</b> "for each row: does the id in your token match this row's user_id?" <code>to authenticated</code> = anon gets nothing.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The Supabase prompt" data-at="12">
+  <h2>Who owns the new row? Not the app</h2>
+  <div class="cols">
+    <div>
+      <h3 style="margin:0 0 10px">Friday: the app said who</h3>
+      <pre style="font-size:17px">POST /rest/v1/projects
+apikey: &lt;publishable key&gt;
+Authorization: Bearer &lt;publishable key&gt;
+
+{ "name": "Gym",
+  <b style="color:#ff8a80">"user_id": "&lt;Demo User's id&gt;"</b> }
+
+<span class="c">// db.js</span>
+insert({ name, description,
+         <b style="color:#ff8a80">user_id: demoUserId()</b> })</pre>
+    </div>
+    <div>
+      <h3 style="margin:0 0 10px">Today: the token says who</h3>
+      <pre style="font-size:17px">POST /rest/v1/projects
+apikey: &lt;publishable key&gt;
+Authorization: Bearer <b style="color:#ffe76a">&lt;Maria's access token&gt;</b>
+
+{ "name": "Gym" }   <span class="c">← no user_id</span>
+
+<span class="c">-- the database fills it in</span>
+user_id = <b style="color:#ffe76a">default auth.uid()</b>
+        = the token's sub = Maria</pre>
+    </div>
+  </div>
+  <p class="bottomline">Anyone can edit a request body. Nobody can fake a signed token.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> A big change: the app no longer says who owns a row, the database does.</p>
+    <ul>
+      <li><b>Friday:</b> the app put the Demo User's id (from <code>.env</code>) in every new row. It had to: there was no login, so the database had no other way to know.</li>
+      <li><b>The problem:</b> the body is just text the browser sends. Anyone can change it in DevTools or Postman and save rows as someone else.</li>
+      <li><b>Today:</b> the app sends only the data. The owner comes from the <b>token</b>: Supabase checks its signature, <code>auth.uid()</code> = its <code>sub</code>, and <code>default auth.uid()</code> fills in <code>user_id</code>.</li>
+      <li><b>"What if someone sends a user_id anyway?"</b> Their own id: fine, same thing. Someone else's: RLS's check <code>auth.uid() = user_id</code> fails → <b>403</b>. (Activity card 4.)</li>
+      <li>Same for tasks: <code>create_task_with_tags</code> lost its <code>p_user_id</code>.</li>
+      <li>We'll see it for real in the payoff: DevTools → the POST → <b>Payload</b>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The Supabase prompt" data-at="13">
+  <h2>When Claude pauses: check, then confirm</h2>
+  <table class="dbt">
+    <tr><th>Claude's step</th><th>Where to look</th><th>You should see</th></tr>
+    <tr><td>1 users → auth table</td><td>Database → Triggers (schema: <b>auth</b>) / Functions</td><td><code>on_auth_user_created</code>, <code>handle_new_user</code></td></tr>
+    <tr><td>2 recreate tables</td><td>Table Editor</td><td>5 empty tables, RLS on (locked: no policies yet). <code>user_id</code> <code>default auth.uid()</code></td></tr>
+    <tr><td>3 RLS policies</td><td>Authentication → Policies</td><td><code>to authenticated</code>, <code>auth.uid() = user_id</code>, no "dev:" rules</td></tr>
+  </table>
+  <p class="bottomline">Then reply: "Confirmed, continue." You are the test for this prompt.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Each time Claude pauses: where to check, and what we should see.</p>
+    <p><b>** LIVE. **</b> In the dry run Claude asked to go users → tables → RLS (policies need the tables), so the table is in that order. If it picks another order, check each step when it pauses. Check each one when it pauses. Approve Supabase MCP calls one by one; read the SQL.</p>
+    <p><b>Step 1 in the dry run:</b> Claude tested the trigger itself (a fake sign-up inside a transaction, rolled back) and updated only the users part of <code>schema.sql</code>. The rest of the file still shows the old tables until step 2. Triggers page: switch the schema dropdown from <code>public</code> to <code>auth</code>, because the trigger lives on <code>auth.users</code>. If it says it "backfilled" a profile for <code>test@ticked.app</code>, the Lecture 1 test account wasn't deleted. Harmless, but delete it in Authentication → Users after the lecture.</p>
+    <p><b>When step 3 is done</b> (dry run: 15 policies + <code>create_task_with_tags</code>, tested as two fake users), Claude offers extras. Say: <i>"Confirmed, step 3 works. Don't change the front end or CLAUDE.md yet: that's my next prompt. Leave rls_auto_enable() and the leaked-password setting as they are."</i> Its warnings: the advisor flags <code>rls_auto_enable()</code> (low risk, it's an event-trigger function), leaked password protection (Pro plan, skip), and "the front end won't work until db.js changes" (expected: that's slide 11).</p>
+    <p><b>Time check:</b> if the database isn't done by ~min 17, stop Claude (Esc), run <code>drop-tables.sql</code> then <code>backup-ticked-auth/supabase/schema.sql</code> in the SQL Editor, and copy that file over <code>supabase/schema.sql</code>. Say: "This is what Claude was building."</p>
+  </aside>
+</section>
+
+<!-- ============ REACT PROMPT (17–21) ============ -->
+<section class="slide diagram" data-seg="The front end" data-at="17">
+  <img src="../diagrams/AU2-02-workflows.png" alt="Four front-end workflows, each one phase: 1 Register with name, email and password through signUp, then the trigger makes the public.users row. 2 Log in with signInWithPassword, only my tasks. 3 Log out with signOut, tokens removed. 4 Who am I: the header shows my name, and a refresh finds the saved tokens with getSession. Every page except Log in and Register is protected.">
+  <div class="src">diagrams/AU2-02-workflows.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> A picture of the Register, Log in and Log out flows.</p>
+    <p>The curriculum's checklist. Each one becomes a phase, and Claude proves each phase with Playwright before starting the next.</p>
+    <p>Number 4 is the subtle one: after a refresh, React's state is gone. supabase-js saved the tokens in localStorage, and <code>getSession()</code> reads them back. That's "leveraging the current credentials".</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The front end" data-at="19">
+  <h2>The Vite + React prompt</h2>
+  <pre style="font-size:15px; line-height:1.4; padding:18px 26px; white-space:pre-wrap">Utilizing the following resources:
+
+- Supabase db schema: <b>supabase/schema.sql</b>
+- user journey: <b>front-end/app_outline/user_journey.md</b>
+- Project API url: <b>https://&lt;your-project-id&gt;.supabase.co</b>
+- Project API Key: <b>sb_publishable_&lt;your key&gt;</b>
+
+I would like you to update the functionality for the User Authentication process. Consider the following actions a user can take:
+
+- Register: A brand new user can sign up for our application and interact with our site.
+- Log In: A returning user can interact with our site and ONLY their corresponding data
+- Log out: A logged in user can end their session and exit our website while removing their credentials from the front-end code.
+- User Confirmation: While logged in we need to have a way of confirming who the user is
+    - while logged in if the user refreshes the browser, we should be able of leveraging the current credentials to recover the logged in `user` and their corresponding`data`
+
+Each of these actions should be an independent phase. Utilize playwright to ensure completion of each phase prior to moving on to the next one.
+
+Do you have any questions before completing these actions?</pre>
+  <p class="bottomline">The publishable key is fine to paste; the secret key never is.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We read the Vite and React prompt and paste it in.</p>
+    <p><b>** LIVE. **</b> Same session. Copy from <code>prompts.md</code> (or this slide: it's the full text now) and fill in the URL and key from <code>front-end/.env</code>. (In the dry run, a shortened version on this slide made Claude ask what "User Confirmation" meant.)</p>
+    <p><b>Its questions:</b> use the "Likely questions" block:</p>
+    <ul>
+      <li>/login and /register;</li>
+      <li>protect every other page;</li>
+      <li>name + Log out in the header;</li>
+      <li>all Supabase calls stay in <code>db.js</code>;</li>
+      <li>remove the Demo User and its id variable (<code>VITE_DEMO_USER_ID</code> or <code>VITE_DEFAULT_USER_ID</code>);</li>
+      <li>Playwright's test accounts: throwaway, deleted afterwards (we register Maria and Sam ourselves in the payoff).</li>
+    </ul>
+    <p>Claude's dry-run questions and our picks: next slide.</p>
+    <p>Check the plan: mostly new files (pages, an auth context) plus <code>db.js</code>; nothing else in the UI should change. Approve; "Yes, allow all edits during this session". Start the activity.</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The front end" data-at="20">
+  <h2>Claude's questions: what we pick</h2>
+  <table class="dbt small">
+    <tr><th>Claude asks</th><th>Pick</th><th>Why</th></tr>
+    <tr><td>What should "User Confirmation" cover?</td><td><b>Session survives refresh</b></td><td>The curriculum means "who is logged in?", not the email link. Refresh keeps you logged in; logged out → Log in page</td></tr>
+    <tr><td>Playwright can't open an inbox. Confirm email?</td><td><b>Turn confirmation off</b></td><td>Already off since Lecture 1. Register logs you straight in</td></tr>
+    <tr><td>What should Register ask for?</td><td><b>Name, email, password</b></td><td>The name goes in the sign-up metadata; the trigger saves it in <code>users</code></td></tr>
+    <tr><td>Playwright makes real accounts. Then what?</td><td><b>Delete after tests</b></td><td>Keeps Authentication → Users clean, and frees maria@ / sam@ for us to register live</td></tr>
+  </table>
+  <p class="bottomline">All four: its Recommended option. Then Submit.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The questions Claude will ask this time, and what we pick.</p>
+    <p><b>Claude asked these four in the dry run</b> (tabs: Confirmation, Email check, Register, Test users, Submit). The wording changes from run to run.</p>
+    <ul>
+      <li><b>Confirmation → 1 Session survives refresh.</b> Not option 2 or 3: email confirmation needs an inbox, and Confirm email is off. "User Confirmation" in the curriculum = "confirm who the user is": the top bar shows their name, and a refresh keeps them logged in (<code>getSession()</code> reads the saved tokens).</li>
+      <li><b>Email check → 1 Turn confirmation off.</b> It's already off (Lecture 1, slide 10). Option 2 edits <code>auth.users</code> with SQL: works, but more to explain.</li>
+      <li><b>Register → 1 Name, email, password.</b> Without a name, the trigger falls back to the part of the email before the @. Claude may add a "confirm password" field: fine.</li>
+      <li><b>Test users → 1 Delete after tests.</b> Playwright uses throwaway addresses like <code>e2e+&lt;time&gt;@ticked.app</code> and deletes them; the cascade removes their rows. That's why we see the trigger's row in the payoff, not here.</li>
+    </ul>
+    <p>Then Submit, check the plan (new pages + an auth context + <code>db.js</code>; the rest of the UI unchanged), approve, "Yes, allow all edits during this session". Start the activity.</p>
+  </aside>
+</section>
+
+<!-- ============ ACTIVITY (21–27) ============ -->
+<section class="slide activity" data-seg="Activity: What comes back?" data-at="21">
+  <h2>Activity: What comes back?</h2>
+  <div class="countdown" data-sec="360"></div>
+  <ol class="steps">
+    <li>Maria owns 2 tasks, Sam owns 1. The new RLS rules are on.</li>
+    <li>A request appears: who sent it, and what?</li>
+    <li>In chat on "go": <b>Rows</b>, <b>[ ]</b>, <b>201</b>, <b>204</b>, <b>401</b> or <b>403</b></li>
+  </ol>
+  <p class="muted small" style="margin-top:24px">Page: activity-what-comes-back/</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Activity: a request appears, and everyone says what comes back.</p>
+    <p>While Claude builds the phases. About 30 seconds a card; the first 6 are the core set. Glance at the terminal between cards and approve what Claude asks.</p>
+    <p>The surprise card is #5: Sam deletes Maria's task → 204, but nothing is deleted. "Always check the Table Editor, not just the status."</p>
+    <p>When Claude starts a Playwright check, stop and watch it: next slide.</p>
+  </aside>
+</section>
+
+<!-- ============ VERIFY + PAYOFF (27–35) ============ -->
+<section class="slide" data-seg="Verify" data-at="27">
+  <h2>Watch Claude check each phase</h2>
+  <div class="cols">
+    <div class="card blue">
+      <h3>Playwright, per phase</h3>
+      <ul class="small">
+        <li>Register → lands on an empty Tasks page</li>
+        <li>Log in → only that account's tasks</li>
+        <li>Log out → back to Log in</li>
+        <li>Refresh → still logged in</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h3>You check</h3>
+      <ul class="small">
+        <li>Table Editor → <b>users</b>: a row per account (the trigger)</li>
+        <li><b>tasks.user_id</b> = the right account</li>
+        <li>The summary's <b>assumptions</b></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We watch Claude check each phase with Playwright.</p>
+    <p><b>** LIVE. **</b> Approve the Playwright and Supabase calls. Point at the browser window Playwright drives.</p>
+    <p>Playwright deletes its test accounts after each phase, so the "nobody inserted that row" moment happens in the payoff (next slide): register Maria, then Table Editor → users.</p>
+    <p><b>Time check:</b> if Claude isn't on the Log out phase by ~min 31, stop it and use the backup (RUNBOOK → "Time check, Lecture 2").</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Verify" data-at="30">
+  <h2>Live: two accounts, two browsers</h2>
+  <ol class="steps">
+    <li>Normal window: register <b>Maria</b>, add "Leg day"</li>
+    <li>Private window: register <b>Sam</b>. No "Leg day".</li>
+    <li>Refresh Maria: still logged in</li>
+    <li>Maria adds a project. DevTools → Network → the POST → <b>Payload</b>: no <code>user_id</code></li>
+    <li>DevTools → Network → Headers: <code>Authorization: Bearer eyJ…</code></li>
+    <li>DevTools → Application → Local Storage: the tokens. Log out: gone.</li>
+  </ol>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We prove it works: two accounts in two browsers, and neither sees the other's tasks.</p>
+    <p><b>** LIVE, the payoff (about 5 minutes). **</b> <code>cd front-end && npm run dev</code>.</p>
+    <ul>
+      <li>Two windows side by side. Sam sees nothing of Maria's. "Same app, same database, same publishable key. Different token."</li>
+      <li>Network → click <code>tasks?select=…</code> → Headers: <code>apikey</code> = publishable key (which project), <code>Authorization</code> = <code>eyJ…</code> (which user). Copy the token into the JWT X-ray: <code>sub</code> = Maria's id; compare with her row in Table Editor → users.</li>
+      <li><b>No user_id:</b> Maria adds a project "Gym". Network → <code>projects</code> (the POST) → <b>Payload</b>: just <code>name</code> and <code>description</code>. Table Editor → projects: <code>user_id</code> = Maria's id. "The app never said who. The token did." (Tasks use the function: its payload has no <code>p_user_id</code>.)</li>
+      <li>Application → Local Storage → <code>sb-…-auth-token</code>: access + refresh token. That's how the refresh worked.</li>
+      <li>Log out: the key disappears and the page goes to Log in.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============ WRAP (35–40) ============ -->
+<section class="slide" data-seg="Wrap up" data-at="35">
+  <h2>Ticked is no longer an open house</h2>
+  <ul class="small">
+    <li><code>public.users</code> mirrors <code>auth.users</code> through a trigger</li>
+    <li>RLS: <code>auth.uid() = user_id</code>, enforced by the database, not the app</li>
+    <li>Register, Log in, Log out, and still logged in after a refresh</li>
+    <li>Commit: <code>git status</code> (no <code>.env</code>!), then commit and push</li>
+  </ul>
+  <p class="bottomline">The pattern: understand it → fix the data → map the workflows → a phased prompt with checks.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Ticked is no longer an open house: a recap of what changed.</p>
+    <p><b>** LIVE, 1 minute: **</b> <code>git status</code>: new pages, <code>db.js</code>, <code>schema.sql</code>, <code>supabase/backups/</code>. "Backups: commit them only if they hold test data. Ours do." Commit "Add Supabase Auth: register, log in, log out".</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Wrap up" data-at="37">
+  <h2>Homework, Part II</h2>
+  <div class="cols">
+    <ol style="list-style:none;padding-left:0" class="small">
+      <li><b>Priority 1, your own app:</b> add authentication and proper RLS rules</li>
+      <li><b>Priority 2, Netflix Clone IV:</b> add authentication</li>
+      <li><b>Priority 3, FreeCodeCamp:</b> 100 steps of the JavaScript certification</li>
+    </ol>
+    <div class="card green">
+      <h3>The steps</h3>
+      <ul class="small">
+        <li>Back up every table to CSV, then drop</li>
+        <li>Supabase prompt: check each pause</li>
+        <li>Vite + React prompt: four phases</li>
+        <li>Two accounts: each sees only their own? Commit.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p>
+    <p>All steps and both prompts are on the class site. Remind them: turn off Confirm email in THEIR project too, or Playwright gets stuck at "check your email".</p>
+  </aside>
+</section>
+
+</div>
+<script src="../shared/deck.js"></script>
+</body>
+</html>

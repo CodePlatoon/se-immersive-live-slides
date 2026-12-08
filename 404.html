@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found · SE Immersive Live Slides</title>
+<script>
+  // GitHub Pages serves only this one 404 page for the whole repo. The demo apps inside the slide
+  // sites are single-page apps: send their deep links back to the app with the path in ?p=
+  const bases = ['SPAs-and-Claude/liftlog', 'Databases-and-Supabase/task-manager', 'Claude-and-full-stack-apps/ticked'].map((b) => '/se-immersive-live-slides/' + b)
+  for (const base of bases) {
+    if (location.pathname.startsWith(base + '/')) {
+      location.replace(base + '/?p=' + encodeURIComponent(location.pathname.slice(base.length) + location.search + location.hash))
+      break
+    }
+  }
+</script>
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 48px; max-width: 640px">
+  <h1>Page not found</h1>
+  <p>That page isn't here. Every lecture is linked from the <a href="/se-immersive-live-slides/">SE Immersive lecture hub</a>.</p>
+</body>
+</html>
