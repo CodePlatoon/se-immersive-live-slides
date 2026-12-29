@@ -594,19 +594,24 @@ from queues import Queue</pre>
 <section class="slide trace" data-seg="Compare" data-at="49">
   <h2>Race: who finds it first? <span class="say">one check per press</span></h2>
   <div class="tt" data-mode="race" data-targets="10,7,13"></div>
+  <p class="bottomline">Neither is faster: BFS finds what&#39;s close first, DFS finds what&#39;s deep first.</p>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Both search our tree for the same number at the same time. Sometimes DFS wins, sometimes BFS: it depends where the number is.</p>
-    <p><b>About 2 minutes.</b> Pick the number at the top. <b>Ask chat to predict</b> before each race.</p>
+    <p class="plan"><b>The plan:</b> Both search our tree for the same number, one check per press. The point: <b>neither is faster</b>. They check the nodes in a different order, so who wins depends on where the number is. And the first thing BFS finds is always the closest.</p>
+    <p><b>About 2 minutes</b> (3 with the "which is faster?" question; if late, race only <b>10</b> and <b>7</b>). Pick the number at the top. <b>Ask chat to predict</b> before each race.</p>
     <table style="border-collapse:collapse;margin:6px 0">
-      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Find</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">DFS</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">BFS</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Why</th></tr>
-      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>10</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">7</td><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>3</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">close to the root: BFS wins</td></tr>
-      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>7</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>6</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">deep on the left: DFS wins</td></tr>
-      <tr><td style="padding:4px 14px"><b>13</b></td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">visited last by both: a tie</td></tr>
+      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Find</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">DFS checks</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">BFS checks</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Why</th></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>10</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8 3 1 6 4 7 <b>10</b> · 7</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8 3 <b>10</b> · <b>3</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">10 is near the top. BFS checks the top first; DFS goes all the way down the left side before it looks right. <b>BFS wins.</b></td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>7</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8 3 1 6 4 <b>7</b> · <b>6</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8 3 10 1 6 14 4 <b>7</b> · 8</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">7 is deep, on the path DFS takes first. BFS has to finish every level above it. <b>DFS wins.</b></td></tr>
+      <tr><td style="padding:4px 14px"><b>13</b></td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">13 is the last node for both. <b>Tie.</b></td></tr>
     </table>
+    <p>After the races, ask chat: "<b>So which one is faster?</b>" Let them answer, then land it:</p>
     <ul>
-      <li>Point at "remembering" under each tree: DFS holds the path (at most 4 here), BFS holds the waiting line (at most 3 here). "On a tiny tree it's close. Next slide: on a big tree it isn't."</li>
-      <li>Say: "This is a search for <b>any</b> tree. For a BST you'd just use the BST rule and go straight there. We race on it because it's the tree we have."</li>
+      <li>"<b>Neither.</b> Both check one node per step. If the number isn&#39;t in the tree, both check all 9. They only check in a different order."</li>
+      <li>"So pick by <b>where you think the answer is</b>: probably close to the start, BFS. Probably deep, DFS."</li>
+      <li>"And BFS gives you a promise: the first match it finds is always the <b>closest</b> one, because it checks everything 1 step away before anything 2 steps away. DFS can find one deep down and miss a closer one it hasn&#39;t looked at yet. That&#39;s why BFS is the one for fewest stops and LinkedIn&#39;s &#39;2nd&#39;." This sets up the shortest-path row on the next slide.</li>
+      <li>Say: "This is a search for <b>any</b> tree. For a BST you&#39;d just use the BST rule and go straight there. We race on it because it&#39;s the tree we have."</li>
     </ul>
+    <p>One-liner: "Neither is faster. BFS finds what&#39;s close first, DFS finds what&#39;s deep first. And the first thing BFS finds is always the closest."</p>
   </aside>
 </section>
 

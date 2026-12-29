@@ -41,7 +41,7 @@ While the cursor is in the editor, the terminal or the embedded docs, the arrow 
 | 17 | 40 | **queues.py** (3 parts) + **bfs.py** (6 parts), `python3 bfs.py` | Queue = the Stacks lecture's Queue, deque's names; no recursion |
 | 18 | 45 | **N** through 8's loop, then Play | popleft takes the front, append adds to the back |
 | 19 | 48 | point at 10 on both trees | 7th for DFS, 3rd for BFS |
-| 20 | 49 | predict, then race **10**, **7**, **13** | 10 → BFS (3 vs 7) · 7 → DFS (6 vs 8) · 13 → tie (9) |
+| 20 | 49 | predict, then race **10**, **7**, **13** | 10 → BFS (3 vs 7) · 7 → DFS (6 vs 8) · 13 → tie (9). Ask "which is faster?": neither; BFS finds close first, DFS finds deep first, BFS's first find is always the closest |
 | 21 | 51 | the curriculum's table, row by row | a million-node tree: ~20 calls vs ~500,000 in the queue |
 | 22 | 53 | ask "which of these did you use today?" | a BST search needs neither |
 | 23 | 55 | two bullets per side | "what's down this path?" vs "what's nearest?" |
