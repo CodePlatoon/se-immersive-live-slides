@@ -92,7 +92,7 @@
         <tr><td>Goes</td><td><b>deep</b> first</td><td><b>wide</b> first</td></tr>
         <tr><td>Remembers with</td><td>a <b>stack</b></td><td>a <b>queue</b></td></tr>
         <tr><td>Code</td><td>recursion</td><td>a <code>while</code> loop</td></tr>
-        <tr><td>Pick it for</td><td>a whole path, a sorted BST, children first</td><td>fewest steps, the closest, by level</td></tr>
+        <tr><td>Pick it for</td><td>a whole path, a BST's values in order, children first</td><td>fewest steps, the closest, by level</td></tr>
       </table>
       <p style="margin-top:12px"><b>Our tree:</b><br>pre <code>8 3 1 6 4 7 10 14 13</code><br>in <code>1 3 4 6 7 8 10 13 14</code> (sorted)<br>post <code>1 4 7 6 3 13 14 10 8</code><br>BFS <code>8 3 10 1 6 14 4 7 13</code></p>
       <p><b>Pre, in, post:</b> the same walk. Only <b>when</b> you print changes: before the children, between them, or after them.</p>

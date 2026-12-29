@@ -29,10 +29,10 @@ While the cursor is in the editor, the terminal or the embedded docs, the arrow 
 | 5 | 9 | read the four questions | stack for DFS, queue for BFS |
 | 6 | 11 | read the four maze rules | the last fork = the first one you go back to: a stack |
 | 7 | 13 | **N** through the walk; stop at 1 and ask "where next?"; then Play at 2× | every node passed 3 times: left side, underneath, right side |
-| 8 | 16 | pick **pre**, then **in** (ask "notice anything?"), then **post** | before, between, after. In-order = sorted |
-| 9 | 19 | point at each column: Order, Steps, Our tree, Use it when | the name says where the node goes; pre = rebuild a tree, in = sorted, post = delete / folder sizes |
+| 8 | 16 | pick **pre**, then **in** (ask "notice anything?"), then **post** | before, between, after. In-order reads a BST smallest to largest (it sorts nothing) |
+| 9 | 19 | point at each column: Order, Steps, Our tree, Use it when | the name says where the node goes; pre = rebuild a tree, in = values in order (tree unchanged), post = delete / folder sizes |
 | 10 | 21 | point at the blue and green boxes, then red | every child is the root of a smaller tree; None = the base case |
-| 11 | 23 | **dfs.py** (4 parts), `python3 dfs.py`; ask for the output first | 1 3 4 6 7 8 10 13 14: sorted |
+| 11 | 23 | **dfs.py** (4 parts), `python3 dfs.py`; ask for the output first | 1 3 4 6 7 8 10 13 14: in order; add_node did that, in-order just reads it |
 | 12 | 27 | first say "no stack in dfs.py? Recursion gives us one: the call stack", then **N** ~12 steps, Play 2× | yellow = running, blue = waiting, red = None returns; the stack = one path |
 | 13 | 30 | **orders.py** (4 parts), `python3 orders.py` | move one line |
 | 14 | 33 | pick pre, then post | the stack moves the same; only the print moved. Skip if late |
