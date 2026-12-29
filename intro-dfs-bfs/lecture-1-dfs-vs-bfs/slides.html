@@ -355,8 +355,10 @@ for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
 <section class="slide trace" data-seg="Code along: DFS" data-at="27">
   <h2>Watch the call stack do the walking <span class="say">dfs.py, one line at a time</span></h2>
   <div class="tt" data-mode="dfs" data-order="in"></div>
+  <p class="bottomline">No stack in dfs.py? Recursion gives us one: the call stack.</p>
   <aside class="notes">
     <p class="plan"><b>The plan:</b> Replay dfs.py line by line: the highlighted line, the node it's on, and the call stack. The stack is the explorer's trail.</p>
+    <p>Say first, pointing at the code: "We never wrote <code>stack.append</code> in dfs.py. So where's the stack? Every time <code>dfs_in_order</code> calls itself, Python <b>pushes</b> that call onto its call stack. When the call returns, it's <b>popped</b>. Recursion gives us the stack for free."</p>
     <p><b>About 3 minutes.</b> N / B / K. 58 steps: step through the first ~12 by hand, then Play at 2×.</p>
     <table style="border-collapse:collapse;margin:6px 0">
       <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">On screen</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Means</th></tr>
@@ -573,7 +575,7 @@ from queues import Queue</pre>
       <li>A leaf (1): "no left, no right: lines 15 and 17 are skipped, nobody joins."</li>
       <li>Last step, line 10: "the list is empty, so it's False: the while stops."</li>
     </ul>
-    <p>Compare to DFS: "No call stack here, only one function call. The <b>queue</b> does the remembering."</p>
+    <p>Compare to DFS: "No call stack here, only one function call. The <b>queue</b> does the remembering. DFS got its stack for free from recursion. Python has no free queue, so we build one."</p>
   </aside>
 </section>
 
