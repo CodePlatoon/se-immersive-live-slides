@@ -23,6 +23,10 @@
   .listrow span { border: 3px solid var(--ink); border-radius: 10px; padding: 12px 20px; background: #fff; }
   .listrow i { font-style: normal; color: var(--muted); }
   .cmp td, .cmp th { font-size: 22px; padding: 9px 14px; }
+  .orders td, .orders th { font-size: 23px; padding: 12px 14px; vertical-align: top; font-family: var(--body); }
+  .orders td:first-child { white-space: nowrap; }
+  .orders td:nth-child(3), .orders td:nth-child(4) { white-space: nowrap; }
+  .orders td:nth-child(3) code, .orders td:nth-child(4) code { font-size: 19px; }
   .cmp td:first-child { font-weight: 700; }
   .when td, .when th { font-size: 21px; padding: 8px 12px; }
   .pic { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; }
@@ -41,7 +45,7 @@
   .names td { font-family: 'JetBrains Mono', monospace; }
 </style>
 </head>
-<body data-minutes="63">
+<body data-minutes="65">
 <div class="stage">
 
 <!-- ============ OPEN (0–9) ============ -->
@@ -258,11 +262,39 @@ for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
       <li>Do <b>pre</b> first (Play at 2×). Then <b>in</b>: stop near the end and ask "notice anything about the numbers?" → <b>sorted</b>. "In-order on a BST gives sorted order, every time. Left is smaller, right is bigger, and we write each node between them."</li>
       <li><b>post</b>: "Every node is written after both its children. The root, 8, is last."</li>
       <li>Say: "pre, in, post = before, between, after. Same walk. That's why they're all called DFS."</li>
+      <li>Don't explain the uses here: the <b>next slide</b> names each order and what it's for.</li>
     </ul>
   </aside>
 </section>
 
-<section class="slide diagram" data-seg="DFS" data-at="19">
+<section class="slide" data-seg="DFS" data-at="19">
+  <h2>Pre, in, post: where the node goes</h2>
+  <table class="dbt orders">
+    <tr><th>Order</th><th>The node goes…</th><th>Steps</th><th>Our tree</th><th>Use it when…</th></tr>
+    <tr><td><b>pre</b>-order</td><td><b>before</b> its children</td><td><code>node, left, right</code></td><td><code>8 3 1 6 4 7 10 14 13</code></td><td>a parent must come <b>first</b>: copy or save a tree (add it back in this order and you get the same tree), list a folder before what's inside it</td></tr>
+    <tr><td><b>in</b>-order</td><td><b>in between</b> its children</td><td><code>left, node, right</code></td><td><code>1 3 4 6 7 8 10 13 14</code></td><td>you want a BST <b>sorted</b>: contacts A to Z, prices low to high</td></tr>
+    <tr><td><b>post</b>-order</td><td><b>after</b> its children</td><td><code>left, right, node</code></td><td><code>1 4 7 6 3 13 14 10 8</code></td><td>the children must be done <b>first</b>: delete a tree (children before the parent), a folder's size (its sub-folders' sizes first)</td></tr>
+  </table>
+  <p class="bottomline">The name says where the node goes. The children are always left, then right.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Put words to the animation: what pre, in and post mean (where the node goes compared to its children) and what each one is for.</p>
+    <p><b>About 2 minutes.</b></p>
+    <ul>
+      <li>Point at the <b>Order</b> column: "pre means before, post means after, in means in the middle. Before, after or between <b>what</b>? Its children."</li>
+      <li>Point at the <b>Steps</b> column: "Left always comes before right. The only thing that moves is the node." This is exactly what the code will do: next we move one <code>print</code> line.</li>
+      <li>Point at the <b>Our tree</b> column: the same three orders the walk just wrote down.</li>
+    </ul>
+    <table style="border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Order</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Explain the use like this</th></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>pre</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">"To rebuild a tree, each parent has to be added before its children, or the child would land in the wrong place. Pre-order writes every parent first. Add <code>8 3 1 6 4 7 10 14 13</code> to an empty BST: same tree." (checked in python3). Folder listing: a file explorer shows the folder name, then what's inside.</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>in</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">"Everything left of a node is smaller, everything right is bigger. Write the node between them and the whole tree comes out sorted." Only useful on a BST: on a tree with no order rule, in-order isn't sorted.</td></tr>
+      <tr><td style="padding:4px 14px"><b>post</b></td><td style="padding:4px 14px">"You can't delete a parent first: you'd lose the way to its children. Delete the children, then the parent." Folder size: "a folder's size is its files plus every sub-folder's size, so the sub-folders have to be added up first."</td></tr>
+    </table>
+    <p>Say: "If you remember one: <b>in-order on a BST is sorted</b>." Activity cards 3, 5 and 9 come back to these.</p>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="DFS" data-at="21">
   <img src="../diagrams/TR1-03-subtrees.png" alt="The tree with root 8. A blue dashed box around 3's subtree (3, 1, 6, 4, 7) and a green dashed box around 10's subtree (10, 14, 13). Boxes on the right: dfs(8) looks at 8, then dfs(node.left) walks the blue tree whose root is 3, dfs(node.right) walks the green tree whose root is 10, and dfs(None) is an empty tree: if not node: return, the base case. A sticky note links it to the Recursion lecture: a base case plus a smaller problem.">
   <div class="src">diagrams/TR1-03-subtrees.tldr</div>
   <aside class="notes">
@@ -274,7 +306,7 @@ for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
   </aside>
 </section>
 
-<section class="slide pad" data-seg="Code along: DFS" data-at="21">
+<section class="slide pad" data-seg="Code along: DFS" data-at="23">
   <h2>DFS in-order, in Python <span class="say">dfs.py</span></h2>
   <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="11" data-cols="1fr" data-run="python3 dfs.py">
 <script type="text/plain" data-file="dfs.py" data-step>from my_tree import bst</script>
@@ -320,7 +352,7 @@ for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
   </aside>
 </section>
 
-<section class="slide trace" data-seg="Code along: DFS" data-at="25">
+<section class="slide trace" data-seg="Code along: DFS" data-at="27">
   <h2>Watch the call stack do the walking <span class="say">dfs.py, one line at a time</span></h2>
   <div class="tt" data-mode="dfs" data-order="in"></div>
   <aside class="notes">
@@ -343,7 +375,7 @@ for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
   </aside>
 </section>
 
-<section class="slide pad" data-seg="Code along: DFS" data-at="28">
+<section class="slide pad" data-seg="Code along: DFS" data-at="30">
   <h2>Move one line: pre-order and post-order <span class="say">orders.py</span></h2>
   <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="5" data-cols="1fr" data-run="python3 orders.py">
 <script type="text/plain" data-file="orders.py" data-step>from my_tree import bst</script>
@@ -400,7 +432,7 @@ print()</pre>
   </aside>
 </section>
 
-<section class="slide trace" data-seg="Code along: DFS" data-at="31">
+<section class="slide trace" data-seg="Code along: DFS" data-at="33">
   <h2>Same stack, different moment to print <span class="say">pick an order</span></h2>
   <div class="tt" data-mode="dfs" data-order="pre" data-orders="pre,in,post"></div>
   <aside class="notes">
@@ -412,7 +444,7 @@ print()</pre>
 </section>
 
 <!-- ============ BFS (33–46) ============ -->
-<section class="slide" data-seg="BFS" data-at="33">
+<section class="slide" data-seg="BFS" data-at="35">
   <h2>BFS: ripples, friends of friends, and a line</h2>
   <div class="uses">
     <div class="card green"><h3>Ripples</h3><p>Everything 1 step from the stone, then 2 steps, then 3. Never jump ahead.</p></div>
@@ -434,7 +466,7 @@ print()</pre>
   </aside>
 </section>
 
-<section class="slide trace" data-seg="BFS" data-at="35">
+<section class="slide trace" data-seg="BFS" data-at="37">
   <h2>Watch the line <span class="say">no code yet: just the queue</span></h2>
   <div class="tt" data-mode="bfs" data-code="no"></div>
   <aside class="notes">
@@ -449,7 +481,7 @@ print()</pre>
   </aside>
 </section>
 
-<section class="slide pad" data-seg="Code along: BFS" data-at="38">
+<section class="slide pad" data-seg="Code along: BFS" data-at="40">
   <h2>BFS in Python <span class="say">queues.py · bfs.py</span></h2>
   <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="10" data-cols="0.82fr 1fr" data-run="python3 bfs.py">
 <script type="text/plain" data-file="queues.py" data-step>class Queue:
@@ -528,7 +560,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide trace" data-seg="Code along: BFS" data-at="43">
+<section class="slide trace" data-seg="Code along: BFS" data-at="45">
   <h2>Watch bfs.py run <span class="say">the code, the tree and the queue</span></h2>
   <div class="tt" data-mode="bfs"></div>
   <aside class="notes">
@@ -546,7 +578,7 @@ from queues import Queue</pre>
 </section>
 
 <!-- ============ COMPARE (46–56) ============ -->
-<section class="slide diagram" data-seg="Compare" data-at="46">
+<section class="slide diagram" data-seg="Compare" data-at="48">
   <img src="../diagrams/TR1-02-two-explorers.png" alt="Two copies of the tree. Left, blue, DFS the maze explorer, numbered in visiting order 8 #1, 3 #2, 1 #3, 6 #4, 4 #5, 7 #6, 10 #7, 14 #8, 13 #9: go deep on the left first, back up at a dead end. Right, green, BFS ripples in a pond, colored by level and numbered 8 #1, 3 #2, 10 #3, 1 #4, 6 #5, 14 #6, 4 #7, 7 #8, 13 #9. Footers: DFS remembers its trail with a stack (the call stack); BFS remembers who is waiting with a queue.">
   <div class="src">diagrams/TR1-02-two-explorers.tldr</div>
   <aside class="notes">
@@ -557,7 +589,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide trace" data-seg="Compare" data-at="47">
+<section class="slide trace" data-seg="Compare" data-at="49">
   <h2>Race: who finds it first? <span class="say">one check per press</span></h2>
   <div class="tt" data-mode="race" data-targets="10,7,13"></div>
   <aside class="notes">
@@ -576,7 +608,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="Compare" data-at="49">
+<section class="slide" data-seg="Compare" data-at="51">
   <h2>DFS vs BFS, side by side</h2>
   <table class="dbt cmp">
     <tr><th>Scenario / Goal</th><th>DFS</th><th>BFS</th></tr>
@@ -601,7 +633,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="When to use them" data-at="51">
+<section class="slide" data-seg="When to use them" data-at="53">
   <h2>When do you need DFS or BFS at all?</h2>
   <div class="cols wide-left" style="gap:40px">
     <div>
@@ -631,7 +663,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="When to use them" data-at="53">
+<section class="slide" data-seg="When to use them" data-at="55">
   <h2>Reach for DFS when… reach for BFS when…</h2>
   <div class="two">
     <div class="card blue"><h3>DFS (deep first)</h3>
@@ -663,7 +695,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide diagram" data-seg="When to use them" data-at="55">
+<section class="slide diagram" data-seg="When to use them" data-at="57">
   <img src="../diagrams/TR1-04-which-one.png" alt="Flowchart: DFS or BFS? Ask what the answer looks like. First: do you need to look at the nodes at all (a BST search for one value does not)? If yes: is the answer the closest one, the fewest steps, or everything on level k? Yes leads to BFS (queue, level by level). No leads to: do you need a whole path, a sorted BST, or children done before the parent? Yes leads to DFS (recursion; in-order sorted, post-order kids first). No leads to: just visit everything once (count, sum, print all)? Either works; DFS is shorter to write. Side boxes list BFS examples (fewest moves, friends of friends, nearest coffee shop, print level by level) and DFS examples (maze or sudoku, folder sizes, print a BST sorted).">
   <div class="src">diagrams/TR1-04-which-one.tldr</div>
   <aside class="notes">
@@ -675,7 +707,7 @@ from queues import Queue</pre>
 </section>
 
 <!-- ============ ACTIVITY (56–62) ============ -->
-<section class="slide activity" data-seg="Activity: DFS or BFS?" data-at="56">
+<section class="slide activity" data-seg="Activity: DFS or BFS?" data-at="58">
   <h2>Activity: DFS or BFS?</h2>
   <div class="countdown" data-sec="360"></div>
   <ol class="steps">
@@ -692,7 +724,7 @@ from queues import Queue</pre>
 </section>
 
 <!-- ============ WRAP UP (62–65) ============ -->
-<section class="slide" data-seg="Wrap up" data-at="62">
+<section class="slide" data-seg="Wrap up" data-at="64">
   <h2>The docs have the rest</h2>
   <div class="cols" style="grid-template-columns: 0.75fr 1.5fr; gap:32px">
     <div>
@@ -718,7 +750,7 @@ from queues import Queue</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="Wrap up" data-at="63">
+<section class="slide" data-seg="Wrap up" data-at="65">
   <h2>Homework</h2>
   <div class="cols" style="grid-template-columns: 1fr 1.05fr; gap:32px; align-items:start">
     <div>

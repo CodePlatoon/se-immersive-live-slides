@@ -1,6 +1,6 @@
 # Runbook · DFS vs BFS (DS 10, Fri Jan 8, 2027)
 
-One lecture, **about an hour**, 26 slides. Python code-along in the slide VS Code (real Python 3 in the browser), plus step-through animations.
+One lecture, **about an hour**, 27 slides. Python code-along in the slide VS Code (real Python 3 in the browser), plus step-through animations.
 
 ## Before class
 - Open `lecture-1-dfs-vs-bfs/slides.html` in **Chrome**, with internet (the editor and Python load once; "Python loading…" for a few seconds is normal).
@@ -30,30 +30,31 @@ While the cursor is in the editor, the terminal or the embedded docs, the arrow 
 | 6 | 11 | read the four maze rules | the last fork = the first one you go back to: a stack |
 | 7 | 13 | **N** through the walk; stop at 1 and ask "where next?"; then Play at 2× | every node passed 3 times: left side, underneath, right side |
 | 8 | 16 | pick **pre**, then **in** (ask "notice anything?"), then **post** | before, between, after. In-order = sorted |
-| 9 | 19 | point at the blue and green boxes, then red | every child is the root of a smaller tree; None = the base case |
-| 10 | 21 | **dfs.py** (4 parts), `python3 dfs.py`; ask for the output first | 1 3 4 6 7 8 10 13 14: sorted |
-| 11 | 25 | **N** ~12 steps, then Play 2× | yellow = running, blue = waiting, red = None returns; the stack = one path |
-| 12 | 28 | **orders.py** (4 parts), `python3 orders.py` | move one line |
-| 13 | 31 | pick pre, then post | the stack moves the same; only the print moved. Skip if late |
-| 14 | 33 | point at LinkedIn and the coffee line; read the 4 rules | children join the back |
-| 15 | 35 | **N**; after 3 is visited ask "line is 10, 1, 6: who's next?" | 10: it waited longest |
-| 16 | 38 | **queues.py** (3 parts) + **bfs.py** (6 parts), `python3 bfs.py` | Queue = the Stacks lecture's Queue, deque's names; no recursion |
-| 17 | 43 | **N** through 8's loop, then Play | popleft takes the front, append adds to the back |
-| 18 | 46 | point at 10 on both trees | 7th for DFS, 3rd for BFS |
-| 19 | 47 | predict, then race **10**, **7**, **13** | 10 → BFS (3 vs 7) · 7 → DFS (6 vs 8) · 13 → tie (9) |
-| 20 | 49 | the curriculum's table, row by row | a million-node tree: ~20 calls vs ~500,000 in the queue |
-| 21 | 51 | ask "which of these did you use today?" | a BST search needs neither |
-| 22 | 53 | two bullets per side | "what's down this path?" vs "what's nearest?" |
-| 23 | 55 | walk the flowchart once with "print a BST sorted" | keep it open for the activity |
-| 24 | 56 | timer 6 min; open activity-dfs-or-bfs/ | first 6 cards are core |
-| 25 | 62 | click both docs tabs | deque has append and popleft, the same names |
-| 26 | 63 | point at the name table | val, return, deque |
+| 9 | 19 | point at each column: Order, Steps, Our tree, Use it when | the name says where the node goes; pre = rebuild a tree, in = sorted, post = delete / folder sizes |
+| 10 | 21 | point at the blue and green boxes, then red | every child is the root of a smaller tree; None = the base case |
+| 11 | 23 | **dfs.py** (4 parts), `python3 dfs.py`; ask for the output first | 1 3 4 6 7 8 10 13 14: sorted |
+| 12 | 27 | **N** ~12 steps, then Play 2× | yellow = running, blue = waiting, red = None returns; the stack = one path |
+| 13 | 30 | **orders.py** (4 parts), `python3 orders.py` | move one line |
+| 14 | 33 | pick pre, then post | the stack moves the same; only the print moved. Skip if late |
+| 15 | 35 | point at LinkedIn and the coffee line; read the 4 rules | children join the back |
+| 16 | 37 | **N**; after 3 is visited ask "line is 10, 1, 6: who's next?" | 10: it waited longest |
+| 17 | 40 | **queues.py** (3 parts) + **bfs.py** (6 parts), `python3 bfs.py` | Queue = the Stacks lecture's Queue, deque's names; no recursion |
+| 18 | 45 | **N** through 8's loop, then Play | popleft takes the front, append adds to the back |
+| 19 | 48 | point at 10 on both trees | 7th for DFS, 3rd for BFS |
+| 20 | 49 | predict, then race **10**, **7**, **13** | 10 → BFS (3 vs 7) · 7 → DFS (6 vs 8) · 13 → tie (9) |
+| 21 | 51 | the curriculum's table, row by row | a million-node tree: ~20 calls vs ~500,000 in the queue |
+| 22 | 53 | ask "which of these did you use today?" | a BST search needs neither |
+| 23 | 55 | two bullets per side | "what's down this path?" vs "what's nearest?" |
+| 24 | 57 | walk the flowchart once with "print a BST sorted" | keep it open for the activity |
+| 25 | 58 | timer 6 min; open activity-dfs-or-bfs/ | first 6 cards are core |
+| 26 | 64 | click both docs tabs | deque has append and popleft, the same names |
+| 27 | 65 | point at the name table | val, return, deque |
 
 ## Time checks
-- Slide 10 (dfs.py) by **minute 21**. Late? Play slides 7 and 8 at 2× without stopping.
-- Slide 14 (BFS) by **minute 33**. Late? Skip slide 13, and **N N N N R** on slide 12.
-- Slide 19 (race) by **minute 47**. Late? **R** on slide 16 (N types every part first), and only race **10**.
-- Activity by **minute 56**. Stop at card 6 if it's past minute 62.
+- Slide 11 (dfs.py) by **minute 23**. Late? Play slides 7 and 8 at 2× without stopping.
+- Slide 15 (BFS) by **minute 35**. Late? Skip slide 14, and **N N N N R** on slide 13.
+- Slide 20 (race) by **minute 49**. Late? **R** on slide 17 (N types every part first), and only race **10**.
+- Activity by **minute 58**. Stop at card 6 if it's past minute 64.
 
 ## What the code prints
 | File | Output |
@@ -70,11 +71,11 @@ Checked with python3 3.14 on a laptop and with the slide's Python: the same outp
 |---|---|---|
 | 7 | the walk, nothing written down | 28 |
 | 8 | the walk, writing down pre / in / post | 28 |
-| 11 | dfs.py: code line, tree, call stack, output | 58 |
-| 13 | the same, with a pre / in / post picker | 58 |
-| 15 | BFS with no code: the queue and the levels | 34 |
-| 17 | bfs.py: code line, tree, queue, output | 36 |
-| 19 | race: DFS (pre-order) vs BFS, find 10 / 7 / 13 | 8 / 9 / 10 |
+| 12 | dfs.py: code line, tree, call stack, output | 58 |
+| 14 | the same, with a pre / in / post picker | 58 |
+| 16 | BFS with no code: the queue and the levels | 34 |
+| 18 | bfs.py: code line, tree, queue, output | 36 |
+| 20 | race: DFS (pre-order) vs BFS, find 10 / 7 / 13 | 8 / 9 / 10 |
 
 Every order in the animations comes from running the traversal on the tree, and matches the real python3 output above.
 
@@ -85,5 +86,5 @@ Every order in the animations comes from running the traversal on the tree, and 
 - `AttributeError: 'NoneType' object has no attribute 'left'` → the base case (`if not node: return`) is missing.
 - A student names the file `queue.py` → it hides Python's own `queue` module. Name it `queues.py`.
 - "Why `my_tree.py`?" → so `tree.py` stays exactly the curriculum's code, and every file builds the same tree.
-- "Why not `deque`?" → they may: slide 25. The curriculum's code uses `Queue(...)` with `_items`, so we wrote that small class.
+- "Why not `deque`?" → they may: slide 26. The curriculum's code uses `Queue(...)` with `_items`, so we wrote that small class.
 - "Is a BST search DFS?" → no: it follows the BST rule down one path. DFS and BFS are for when there's no rule or you need everything.

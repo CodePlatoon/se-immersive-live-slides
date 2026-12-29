@@ -7,7 +7,7 @@ Code Platoon · Data Structures & Algorithms · DFS vs BFS (DS 10, Friday, Janua
 | Path | What |
 |---|---|
 | `index.html` | landing page: lecture, cheat sheet, homework, kit, diagrams |
-| `lecture-1-dfs-vs-bfs/slides.html` | 26 slides, about an hour; code slides run real Python 3 in the browser; 7 step-through animations |
+| `lecture-1-dfs-vs-bfs/slides.html` | 27 slides, about an hour; code slides run real Python 3 in the browser; 7 step-through animations |
 | `lecture-1-dfs-vs-bfs/code-lab/` | every file from the lecture with real python3 output (generated from the slides) |
 | `lecture-1-dfs-vs-bfs/activity-dfs-or-bfs/` | 10 problem cards, first 6 core |
 | `playground/` | Traversal Playground: any numbers, any traversal, step by step |
