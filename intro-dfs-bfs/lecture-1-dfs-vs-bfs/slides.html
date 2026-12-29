@@ -52,9 +52,9 @@
 <section class="slide title" data-seg="Open" data-at="0">
   <div class="kicker">Data Structures &amp; Algorithms · DFS vs BFS</div>
   <h1>Two ways to explore a tree</h1>
-  <p class="sub">Depth First Search goes <b>deep</b>. Breadth First Search goes <b>wide</b>. We watch both, step by step, then write them in Python.</p>
+  <p class="sub">Depth-First Search (DFS) goes <b>deep</b>. Breadth-First Search (BFS) goes <b>wide</b>. We watch both, step by step, then write them in Python.</p>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we take the BST from the Binary Trees lecture and learn two ways to visit every node in it: DFS and BFS.</p>
+    <p class="plan"><b>The plan:</b> Today we take the BST from the Binary Trees lecture and learn two ways to visit every node in it: Depth-First Search (DFS) and Breadth-First Search (BFS).</p>
     <p><b>Before class</b> (demo-kit/RUNBOOK.md): this deck open in <b>Chrome</b> with internet (the editor and Python load once). In your own terminal: <code>python3 --version</code>.</p>
     <p>Press <b>T</b> to start the clock. Students: open VS Code and a terminal, <code>mkdir dfs-and-bfs</code>, <code>cd dfs-and-bfs</code>, <code>code .</code></p>
     <p><b>Two kinds of interactive slides today:</b></p>
@@ -73,11 +73,11 @@
     <div class="card blue"><h3>The maze explorer</h3>
       <p>Pick a hallway and follow it <b>all the way</b> to the end.</p>
       <p>Dead end? Walk <b>back</b> to the last fork and try the next hallway.</p>
-      <div class="ds">→ Depth First Search (DFS)</div></div>
+      <div class="ds">→ Depth-First Search (DFS)</div></div>
     <div class="card green"><h3>The ripple</h3>
       <p>Drop a stone in a pond: the ripple reaches everything <b>1 step</b> away, then <b>2 steps</b>, then 3.</p>
       <p>Check every room <b>next to you</b> before going further.</p>
-      <div class="ds">→ Breadth First Search (BFS)</div></div>
+      <div class="ds">→ Breadth-First Search (BFS)</div></div>
   </div>
   <p class="bottomline">Both search everywhere. They differ only in what they check next.</p>
   <aside class="notes">
