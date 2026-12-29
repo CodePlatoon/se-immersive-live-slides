@@ -23,6 +23,7 @@ Every folder is one lecture site, served by GitHub Pages at `https://codeplatoon
 | [`react-intro-html-css-js-dom-review`](react-intro-html-css-js-dom-review/) | Weekend Review: Big Ideas |
 | [`intro-big-o`](intro-big-o/) | Big-O Notation |
 | [`intro-stacks-queues`](intro-stacks-queues/) | Stacks and Queues |
+| [`intro-dfs-bfs`](intro-dfs-bfs/) | DFS vs BFS |
 | [`intro-full-stack`](intro-full-stack/) | Full-Stack (Compose, Nginx, auth, CRUD) |
 
 ## Code repos used in the lectures

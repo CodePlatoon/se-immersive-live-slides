@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Lab · DFS vs BFS</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --sticky:#ffe76a; --red:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); font-size: 18px; line-height: 1.55;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 28px 80px; }
+  .back { color: var(--blue); font-weight: 700; }
+  h1 { font: 800 clamp(40px, 6vw, 64px)/0.98 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; margin: 18px 0 14px; }
+  .lede { color: var(--muted); font-size: 20px; margin: 0 0 28px; max-width: 62ch; }
+  h2 { font: 800 28px/1.15 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
+  h3 { font: 800 21px 'Bricolage Grotesque', sans-serif; margin: 26px 0 6px; }
+  section { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 28px; margin-bottom: 28px; }
+  section > p { margin: 0 0 14px; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .choose a { display: block; background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+  .choose a:hover, .choose a:focus-visible { border-color: var(--blue); }
+  .choose b { display: block; color: var(--blue); font-size: 20px; }
+  .choose span { color: var(--muted); font-size: 16px; }
+  @media (max-width: 700px) { .choose { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 1.4em; margin: 0 0 8px; }
+  ol.steps > li { margin-bottom: 14px; }
+  ol.steps > li::marker { font-weight: 700; color: var(--blue); }
+  code { font-size: 0.9em; background: #e8ecf3; padding: 1px 5px; border-radius: 3px; }
+  .cmdwrap { position: relative; margin: 8px 0 6px; }
+  pre.cmd { background: var(--ink); color: #fff; padding: 16px 18px; padding-right: 90px; border-radius: 4px; overflow-x: auto; margin: 0; font-size: 15px; }
+  pre.cmd code { background: none; padding: 0; }
+  pre.json { max-height: 420px; }
+  pre.pic { background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 14px 18px; overflow-x: auto; font-size: 15px; margin: 8px 0 14px; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 700 14px 'Atkinson Hyperlegible'; padding: 6px 12px; border-radius: 4px; border: 0; background: var(--sticky); color: var(--ink); cursor: pointer; }
+  .note { margin: 10px 0 0; padding: 14px 18px; background: var(--sticky); transform: rotate(-0.4deg); }
+  .req { border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; margin: 14px 0; }
+  .req h3 { margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .method { font: 700 15px 'Atkinson Hyperlegible'; color: #fff; background: var(--blue); padding: 2px 8px; border-radius: 3px; }
+  .method.post { background: var(--green); }
+  .req dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  .req dt { font-weight: 700; color: var(--muted); }
+  .req dd { margin: 0; overflow-wrap: anywhere; }
+  .expect { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-size: 15px; color: var(--muted); }
+  .dl { display: inline-block; background: var(--sticky); color: var(--ink); font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 4px; margin: 4px 0 10px; }
+  details { margin-top: 10px; } summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  a { color: var(--blue); }
+  a:focus-visible, summary:focus-visible, .copy:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  pre.see { background: #fff; border: 2px solid var(--grid); border-left: 8px solid var(--green); border-radius: 4px; padding: 12px 16px; overflow-x: auto; font-size: 15px; margin: 6px 0 12px; }
+  pre.see .e { color: var(--red); white-space: pre-wrap; }
+  .label { font-weight: 700; color: var(--green); font-size: 15px; margin-top: 6px; }
+  .os { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+  .os h4 { margin: 6px 0 2px; font-size: 16px; }
+  @media (max-width: 700px) { .os { grid-template-columns: 1fr; } }
+  section h2 .n { color: var(--blue); }
+  td code { overflow-wrap: anywhere; }
+  .os > div, ol.steps > li { min-width: 0; }
+  @media (max-width: 700px) { table { display: block; overflow-x: auto; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">← DFS vs BFS home</a>
+  <h1>Code Lab: DFS and BFS</h1>
+  <p class="lede">Type along with the lecture. You build the lecture's tree, walk it depth first three ways, then breadth first with a queue. Under each run is what real Python 3 prints. To watch each step, use the Traversal Playground.</p>
+
+  <div class="choose">
+    <a href="#s1"><b>In class</b><span>Sections 1–4 follow the slides.</span></a>
+    <a href="#breaks"><b>Something broke?</b><span>Jump to the table at the bottom.</span></a>
+  </div>
+
+  <section>
+    <h2>Before you start</h2>
+    <ol class="steps">
+      <li>Make a folder and open it:
+        <div class="cmdwrap"><pre class="cmd"><code>mkdir dfs-and-bfs
+cd dfs-and-bfs
+code .</code></pre><button type="button" class="copy">Copy</button></div></li>
+      <li>Check Python: <code>python3 --version</code> should say 3.10 or newer (the curriculum's <code>TreeNode | None</code> needs 3.10).</li>
+      <li>Type each block yourself, under the block before it. Copy only if you fall behind.</li>
+    </ol>
+  </section>
+
+<section id="s1">
+<h2><span class="n">1 ·</span> Build the tree</h2>
+<p><code>tree.py</code> is the curriculum's Binary Search Tree, the same one as the Binary Trees lecture. Copy it from the curriculum page (DFS &amp; BFS, "Binary Search Trees") into a new file called <code>tree.py</code>:</p>
+<p class="label">tree.py (copy it)</p><div class="cmdwrap"><pre class="cmd"><code>class TreeNode:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+    def __repr__(self):
+        return f&quot;VAL: {self.value} | LEFT: {self.left} | Right: {self.right}&quot;
+
+class BinarySearchTree:
+    def __init__(self, root: TreeNode | None = None):
+        self.root = root
+
+    def __repr__(self):
+        return f&quot;{self.root}&quot;
+
+    def add_node(self, value):
+        new_node = TreeNode(value)
+        if not self.root:
+            self.root = new_node
+            return
+
+        def _insert(current, new_node):
+            if new_node.value &lt; current.value:
+                if current.left is None:
+                    current.left = new_node
+                else:
+                    _insert(current.left, new_node)
+            else:
+                if current.right is None:
+                    current.right = new_node
+                else:
+                    _insert(current.right, new_node)
+
+        _insert(self.root, new_node)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 1 · my_tree.py</p><div class="cmdwrap"><pre class="cmd"><code>from tree import BinarySearchTree
+
+bst = BinarySearchTree()
+for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
+    bst.add_node(value)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 2 · my_tree.py</p><div class="cmdwrap"><pre class="cmd"><code>print(bst)</code></pre><button type="button" class="copy">Copy</button></div>
+<p>Save, then run it:</p><div class="cmdwrap"><pre class="cmd"><code>python3 my_tree.py</code></pre><button type="button" class="copy">Copy</button></div><pre class="see">VAL: 8 | LEFT: VAL: 3 | LEFT: VAL: 1 | LEFT: None | Right: None | Right: VAL: 6 | LEFT: VAL: 4 | LEFT: None | Right: None | Right: VAL: 7 | LEFT: None | Right: None | Right: VAL: 10 | LEFT: None | Right: VAL: 14 | LEFT: VAL: 13 | LEFT: None | Right: None | Right: None</pre>
+<p class="label">Step 3 · my_tree.py</p><p>Now <b>delete</b> the <code>print(bst)</code> line and save. Every later file imports <code>my_tree</code>, and we don't want the tree printed each time.</p>
+</section>
+
+<section id="s2">
+<h2><span class="n">2 ·</span> DFS in-order, in Python</h2>
+<p>The curriculum's in-order DFS. <code>if not node: return</code> is the base case: an empty tree, a dead end.</p>
+<p class="label">Step 1 · dfs.py</p><div class="cmdwrap"><pre class="cmd"><code>from my_tree import bst</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 2 · dfs.py</p><div class="cmdwrap"><pre class="cmd"><code>def dfs_in_order(node):
+    if not node:
+        return</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 3 · dfs.py</p><div class="cmdwrap"><pre class="cmd"><code>    dfs_in_order(node.left)
+    print(node.value)
+    dfs_in_order(node.right)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 4 · dfs.py</p><div class="cmdwrap"><pre class="cmd"><code>dfs_in_order(bst.root)</code></pre><button type="button" class="copy">Copy</button></div>
+<p>Save, then run it:</p><div class="cmdwrap"><pre class="cmd"><code>python3 dfs.py</code></pre><button type="button" class="copy">Copy</button></div><pre class="see">1
+3
+4
+6
+7
+8
+10
+13
+14</pre>
+</section>
+
+<section id="s3">
+<h2><span class="n">3 ·</span> Move one line: pre-order and post-order</h2>
+<p>Same three lines as in-order, but the <code>print</code> moves: first (pre-order) or last (post-order). <code>end=" "</code> prints a space instead of a new line.</p>
+<p class="label">Step 1 · orders.py</p><div class="cmdwrap"><pre class="cmd"><code>from my_tree import bst</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 2 · orders.py</p><div class="cmdwrap"><pre class="cmd"><code>def dfs_pre_order(node):
+    if not node:
+        return
+    print(node.value, end=&quot; &quot;)
+    dfs_pre_order(node.left)
+    dfs_pre_order(node.right)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 3 · orders.py</p><div class="cmdwrap"><pre class="cmd"><code>def dfs_post_order(node):
+    if not node:
+        return
+    dfs_post_order(node.left)
+    dfs_post_order(node.right)
+    print(node.value, end=&quot; &quot;)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 4 · orders.py</p><div class="cmdwrap"><pre class="cmd"><code>dfs_pre_order(bst.root)
+print()
+dfs_post_order(bst.root)
+print()</code></pre><button type="button" class="copy">Copy</button></div>
+<p>Save, then run it:</p><div class="cmdwrap"><pre class="cmd"><code>python3 orders.py</code></pre><button type="button" class="copy">Copy</button></div><pre class="see">8 3 1 6 4 7 10 14 13 
+1 4 7 6 3 13 14 10 8 </pre>
+</section>
+
+<section id="s4">
+<h2><span class="n">4 ·</span> BFS in Python</h2>
+<p>A small Queue (the Stacks and Queues lecture's Queue, with the names the curriculum's BFS uses: <code>append</code> joins the back, <code>popleft</code> leaves the front), then the curriculum's BFS. Name the file <code>queues.py</code>, never <code>queue.py</code>.</p>
+<p class="label">Step 1 · queues.py</p><div class="cmdwrap"><pre class="cmd"><code>class Queue:
+    def __init__(self, items=None):
+        self._items = items if items else []</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 2 · queues.py</p><div class="cmdwrap"><pre class="cmd"><code>    def append(self, item):
+        self._items.append(item)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 3 · queues.py</p><div class="cmdwrap"><pre class="cmd"><code>    def popleft(self):
+        return self._items.pop(0)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 4 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>from my_tree import bst
+from queues import Queue</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 5 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>def bfs(root):
+    if not root:
+        return</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 6 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>    queue = Queue([root])</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 7 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>    while queue._items:
+        current = queue.popleft()
+        print(current.value)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 8 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="label">Step 9 · bfs.py</p><div class="cmdwrap"><pre class="cmd"><code>bfs(bst.root)</code></pre><button type="button" class="copy">Copy</button></div>
+<p>Save, then run it:</p><div class="cmdwrap"><pre class="cmd"><code>python3 bfs.py</code></pre><button type="button" class="copy">Copy</button></div><pre class="see">8
+3
+10
+1
+6
+14
+4
+7
+13</pre>
+</section>
+
+  <section id="breaks">
+    <h2>When something breaks</h2>
+    <table>
+      <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+      <tr><td><code>ModuleNotFoundError: No module named 'tree'</code></td><td><code>my_tree.py</code> can't find <code>tree.py</code></td><td>All the files in one folder, and run from that folder. The import is the file name without <code>.py</code></td></tr>
+      <tr><td><code>ImportError: cannot import name 'bst'</code></td><td><code>my_tree.py</code> doesn't make <code>bst</code>, or it's spelled differently</td><td>Check the line <code>bst = BinarySearchTree()</code></td></tr>
+      <tr><td>The whole tree prints before your output</td><td><code>print(bst)</code> is still in <code>my_tree.py</code></td><td>Delete that line and save</td></tr>
+      <tr><td><code>AttributeError: 'NoneType' object has no attribute 'left'</code></td><td>The base case is missing, so the function reached a dead end (<code>None</code>) and asked it for <code>.left</code></td><td>The first lines must be <code>if not node:</code> / <code>return</code></td></tr>
+      <tr><td>In-order isn't sorted</td><td>The three lines are in the wrong order</td><td>left, <code>print</code>, right</td></tr>
+      <tr><td>BFS prints only <code>8</code></td><td>The <code>if current.left</code> lines are outside the <code>while</code></td><td>They sit 8 spaces in, under <code>print(current.value)</code></td></tr>
+      <tr><td>BFS never stops</td><td><code>popleft</code> doesn't remove, or the loop checks something else</td><td><code>return self._items.pop(0)</code>, and <code>while queue._items:</code></td></tr>
+      <tr><td>Odd errors about <code>queue</code> or <code>threading</code></td><td>Your file is called <code>queue.py</code> and hides Python's own <code>queue</code> module</td><td>Name it <code>queues.py</code></td></tr>
+      <tr><td>The output didn't change after your edit</td><td>The file isn't saved</td><td>A dot on the tab = unsaved. Ctrl+S, run again</td></tr>
+    </table>
+  </section>
+
+</main>
+<script>
+  document.querySelectorAll('.copy').forEach((b) => b.onclick = async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
+  })
+</script>
+</body>
+</html>

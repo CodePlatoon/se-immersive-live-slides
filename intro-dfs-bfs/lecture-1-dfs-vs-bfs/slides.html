@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFS vs BFS</title>
+<link rel="stylesheet" href="../shared/deck.css">
+<link rel="stylesheet" href="../shared/codepad.css?v=1">
+<style>
+  .slide.trace { padding: 54px 56px 34px; }
+  .slide.trace h2 { font-size: 42px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 20px; }
+  .slide.trace h2 .say { font: 400 23px var(--body); color: var(--muted); letter-spacing: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 4px; }
+  .two .card h3 { font-size: 34px; margin-bottom: 10px; }
+  .two .card p, .two .card li { font-size: 25px; margin: 6px 0; }
+  .two .card ul { padding-left: 1.1em; margin: 8px 0 0; }
+  .two .card .ds { font: 700 22px var(--mono); margin-top: 14px; padding-top: 12px; border-top: 2px dashed #c3cad6; }
+  .card.blue h3 { color: var(--blue); } .card.green h3 { color: var(--green); }
+  .qs { font-size: 28px; }
+  .qs li { margin: 10px 0; }
+  .vs { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+  .listrow { display: flex; gap: 12px; align-items: center; font: 700 30px var(--mono); }
+  .listrow span { border: 3px solid var(--ink); border-radius: 10px; padding: 12px 20px; background: #fff; }
+  .listrow i { font-style: normal; color: var(--muted); }
+  .cmp td, .cmp th { font-size: 22px; padding: 9px 14px; }
+  .cmp td:first-child { font-weight: 700; }
+  .when td, .when th { font-size: 21px; padding: 8px 12px; }
+  .pic { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; }
+  .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 6px; }
+  .uses .card { padding: 18px 22px; }
+  .uses .card h3 { font-size: 27px; margin-bottom: 6px; }
+  .uses .card p { font-size: 22px; margin: 0; }
+  .docs { display: flex; flex-direction: column; gap: 10px; }
+  .docs-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .docs-tabs button { font: 600 19px/1 Inter, system-ui, sans-serif; padding: 9px 14px; border-radius: 8px; border: 2px solid #1b2230; background: #fff; color: #1b2230; cursor: pointer; }
+  .docs-tabs button.on { background: #1b2230; color: #fff; }
+  .docs-tabs a { margin-left: auto; font: 600 18px Inter, system-ui, sans-serif; color: #2552c9; }
+  .docs iframe { width: 100%; height: 560px; border: 2px solid #1b2230; border-radius: 10px; background: #fff; }
+  .docs .url { font: 500 17px 'JetBrains Mono', monospace; color: #5b6577; }
+  .names td, .names th { font-size: 21px; }
+  .names td { font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body data-minutes="63">
+<div class="stage">
+
+<!-- ============ OPEN (0–9) ============ -->
+<section class="slide title" data-seg="Open" data-at="0">
+  <div class="kicker">Data Structures &amp; Algorithms · DFS vs BFS</div>
+  <h1>Two ways to explore a tree</h1>
+  <p class="sub">Depth First Search goes <b>deep</b>. Breadth First Search goes <b>wide</b>. We watch both, step by step, then write them in Python.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Today we take the BST from the Binary Trees lecture and learn two ways to visit every node in it: DFS and BFS.</p>
+    <p><b>Before class</b> (demo-kit/RUNBOOK.md): this deck open in <b>Chrome</b> with internet (the editor and Python load once). In your own terminal: <code>python3 --version</code>.</p>
+    <p>Press <b>T</b> to start the clock. Students: open VS Code and a terminal, <code>mkdir dfs-and-bfs</code>, <code>cd dfs-and-bfs</code>, <code>code .</code></p>
+    <p><b>Two kinds of interactive slides today:</b></p>
+    <ul>
+      <li><b>Code slides</b> (a real editor): type live, <b>Ctrl+S</b>, then type the command in the slide terminal. Backup: <b>N</b> types the next chunk, <b>R</b> runs.</li>
+      <li><b>Animation slides</b>: <b>N</b> = next step, <b>B</b> = back, <b>K</b> = play / pause. Buttons do the same, plus speed (½× 1× 2×). The presenter window (<b>P</b>) gets the same buttons and shows the caption.</li>
+    </ul>
+    <p>Say: "This is a hard topic. We go in baby steps: pictures first, code last. If a step loses you, say so in chat and I'll press Back."</p>
+    <p>This runs about <b>an hour</b> (the curriculum page has a lot: DFS in three orders, BFS, and when to use each).</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Open" data-at="1">
+  <h2>You lost your keys. How do you search?</h2>
+  <div class="two">
+    <div class="card blue"><h3>The maze explorer</h3>
+      <p>Pick a hallway and follow it <b>all the way</b> to the end.</p>
+      <p>Dead end? Walk <b>back</b> to the last fork and try the next hallway.</p>
+      <div class="ds">→ Depth First Search (DFS)</div></div>
+    <div class="card green"><h3>The ripple</h3>
+      <p>Drop a stone in a pond: the ripple reaches everything <b>1 step</b> away, then <b>2 steps</b>, then 3.</p>
+      <p>Check every room <b>next to you</b> before going further.</p>
+      <div class="ds">→ Breadth First Search (BFS)</div></div>
+  </div>
+  <p class="bottomline">Both search everywhere. They differ only in what they check next.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The hook: two natural ways to search a house. One goes deep down one path; the other spreads out ring by ring.</p>
+    <p>Ask chat: "You lost your keys in a big house. Do you search one hallway to the very end first, or every room next to you first?" Take a few answers. Both are right.</p>
+    <p>Point at the left card: "Going deep and backing up at a dead end is how you get out of a maze. That's <b>DFS</b>."</p>
+    <p>Point at the right card: "Spreading out evenly, closest first, is a ripple. That's <b>BFS</b>."</p>
+    <p>Say: "Keep these two pictures in your head all lecture: <b>maze</b> and <b>ripple</b>."</p>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="Open" data-at="3">
+  <img src="../diagrams/TR1-01-tree-words.png" alt="The lecture's BST drawn in four levels. Root 8 (level 0). Level 1: 3 and 10. Level 2: 1, 6 and 14. Level 3: 4, 7 and 13. Leaves 1, 4, 7 and 13 are green. A dashed purple box marks 3's subtree (3, 1, 6, 4, 7). Word boxes: root, child, leaf, level, subtree. A sticky note says a missing child is None, where a walk hits a dead end.">
+  <div class="src">diagrams/TR1-01-tree-words.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> A 2-minute refresher on the tree from the Binary Trees lecture, and the five words we use all day.</p>
+    <p>Say: "Same tree as the Binary Trees lecture. Smaller goes left, bigger or equal goes right."</p>
+    <table style="border-collapse:collapse;margin:6px 0">
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a;white-space:nowrap"><b>root</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">point at 8: "every walk starts here"</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>child</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">point at 3 and 10: "8's left and right"</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>leaf</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">the green ones, 1 4 7 13: "no children"</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>level</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">the dotted rows: "how many steps down from 8". BFS goes level by level.</td></tr>
+      <tr><td style="padding:4px 14px"><b>subtree</b></td><td style="padding:4px 14px">the purple box: "3 and everything under it is a tree too". DFS depends on this.</td></tr>
+    </table>
+    <p>Point at the sticky note: "A missing child is <code>None</code>. That's our dead end in the maze."</p>
+  </aside>
+</section>
+
+<section class="slide pad" data-seg="Code along: our tree" data-at="5">
+  <h2>Build the tree <span class="say">tree.py (from the curriculum) · my_tree.py</span></h2>
+  <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="7" data-run="python3 my_tree.py">
+<script type="text/plain" data-file="tree.py" data-start data-hidden>class TreeNode:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+    def __repr__(self):
+        return f"VAL: {self.value} | LEFT: {self.left} | Right: {self.right}"
+
+class BinarySearchTree:
+    def __init__(self, root: TreeNode | None = None):
+        self.root = root
+
+    def __repr__(self):
+        return f"{self.root}"
+
+    def add_node(self, value):
+        new_node = TreeNode(value)
+        if not self.root:
+            self.root = new_node
+            return
+
+        def _insert(current, new_node):
+            if new_node.value < current.value:
+                if current.left is None:
+                    current.left = new_node
+                else:
+                    _insert(current.left, new_node)
+            else:
+                if current.right is None:
+                    current.right = new_node
+                else:
+                    _insert(current.right, new_node)
+
+        _insert(self.root, new_node)</script>
+<script type="text/plain" data-file="my_tree.py" data-step>from tree import BinarySearchTree
+
+bst = BinarySearchTree()
+for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
+    bst.add_node(value)</script>
+<script type="text/plain" data-file="my_tree.py" data-step>print(bst)</script>
+<script type="text/plain" data-file="my_tree.py" data-step data-mode="replace" data-find="print(bst)"></script>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We paste the curriculum's BST classes into tree.py, build our tree in my_tree.py, and print it to see why we need a better way to walk it.</p>
+    <p><b>** CODE ALONG, about 4 minutes. **</b></p>
+    <ul>
+      <li><b>tree.py</b> is already in this slide's folder: click it in the <b>Explorer</b> to show it. Students copy it from the curriculum page (DFS &amp; BFS, "Binary Search Trees"): the same <code>TreeNode</code> + <code>BinarySearchTree</code> as the Binary Trees lecture. Don't retype it.</li>
+    </ul>
+    <div class="typecode"><p class="th">TYPE THIS, in order</p>
+    <p class="tf"><b>my_tree.py</b> · part 1: build the tree</p>
+    <pre>from tree import BinarySearchTree
+
+bst = BinarySearchTree()
+for value in [8, 10, 3, 14, 6, 1, 13, 7, 4]:
+    bst.add_node(value)</pre>
+    <p class="tf">part 2: look at it</p><pre>print(bst)</pre>
+    <p class="tf"><b>Ctrl+S</b>, then:</p><pre>python3 my_tree.py</pre>
+    <p class="tf">part 3: <b>delete</b> the <code>print(bst)</code> line and save (every later file imports my_tree, and we don't want this printed each time)</p>
+    </div>
+    <ul>
+      <li>Point at the list: "Same 9 numbers as the BST lecture, shuffled. Parents still go in before their children, so it builds the <b>same tree</b>. Shuffled so no answer today is just this list again."</li>
+      <li>After the run, point at the long line: "That's the whole tree, all of it nested. Can anyone read it?" → "No. We need a way to <b>walk</b> the tree, one node at a time. That's today."</li>
+      <li>The output (real python3): <code>VAL: 8 | LEFT: VAL: 3 | LEFT: VAL: 1 | LEFT: None | Right: None | Right: VAL: 6 …</code> one very long line.</li>
+      <li><b>Backup:</b> N types each part, R runs. Press N a third time to delete the print line.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="The problem" data-at="9">
+  <h2>A list has one "next". A tree has two.</h2>
+  <div class="vs">
+    <div>
+      <div class="listrow"><span>1</span><i>→</i><span>3</span><i>→</i><span>4</span><i>→</i><span>6</span><i>→</i>…</div>
+      <p style="font-size:26px;margin:18px 0 0">A list: always step <b>right</b>. No choices.</p>
+      <p style="font-size:26px;margin:14px 0 0">A tree node: <b>left</b> or <b>right</b>? And when do we come back for the other one?</p>
+    </div>
+    <div class="card">
+      <p style="font-size:22px;margin:0 0 8px;color:var(--muted)">At every node, a walk must decide:</p>
+      <ul class="qs" style="margin:0;padding-left:1.1em">
+        <li>When should the node be processed?</li>
+        <li>Which child should be explored next?</li>
+        <li>Should we fully explore one branch before moving to another?</li>
+        <li>What data structure helps us remember where to go next?</li>
+      </ul>
+    </div>
+  </div>
+  <p class="bottomline">DFS and BFS visit the same nodes. They answer these questions differently.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Why walking a tree is harder than walking a list: every node is a fork, so we need rules. The four questions are the curriculum's.</p>
+    <p>Point at the list row: "A for loop just steps right. Done."</p>
+    <p>Say: "At 8 we can go to 3 or to 10. If we go to 3, we have to <b>remember</b> to come back for 10 later."</p>
+    <p>Read the four questions (they're the curriculum's, word for word). Say: "The last one is the big one. DFS remembers with a <b>stack</b>. BFS remembers with a <b>queue</b>. You built both in the Stacks and Queues lecture."</p>
+  </aside>
+</section>
+
+<!-- ============ DFS (11–33) ============ -->
+<section class="slide" data-seg="DFS" data-at="11">
+  <h2>DFS: walk it like a maze</h2>
+  <div class="cols wide-left" style="gap:40px">
+    <ol class="steps">
+      <li>Always take the <b>left</b> path first</li>
+      <li>Keep going down until a <b>dead end</b> (<code>None</code>)</li>
+      <li><b>Back up</b> to the last fork you passed</li>
+      <li>Take the path you haven't tried (the <b>right</b>)</li>
+    </ol>
+    <div class="card blue">
+      <h3 style="color:var(--blue)">Your trail is a stack</h3>
+      <p>The last fork you passed is the <b>first</b> one you go back to.</p>
+      <p>Last in, first out: like the plates and <b>Ctrl+Z</b> from the Stacks lecture.</p>
+    </div>
+  </div>
+  <p class="bottomline">Depth first: finish one whole path before starting the next.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> DFS in plain words, as maze rules: go left first, go deep, back up at a dead end. Then: why the forks you remember form a stack.</p>
+    <p>Say the four rules slowly. "Rule 3 is the clever one: you don't back up to the start, only to the <b>last</b> fork."</p>
+    <p>Point at the blue card: "If you passed forks A, then B, then C, a dead end sends you back to C first. Last in, first out. That's a stack."</p>
+    <p>Say: "Next slide: no code, just watch an explorer walk our tree with these rules."</p>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="DFS" data-at="13">
+  <h2>Watch the explorer <span class="say">no code yet: just the maze rules</span></h2>
+  <div class="tt" data-mode="walk" data-pick="none"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> An explorer (the orange dot) walks our tree with the maze rules. No code, no printing: just see the path.</p>
+    <p><b>About 3 minutes.</b> <b>N</b> next, <b>B</b> back, <b>K</b> play / pause.</p>
+    <ul>
+      <li>Steps 1–4: point at the dot going 8 → 3 → 1. "Left, left, left. 1 has no left: dead end."</li>
+      <li>Stop at 1 and ask: "Dead end at 1. Where does the explorer go?" → back up to 3, then take 3's right path, to 6.</li>
+      <li>Point at the orange trail: "It hugs the outside of the tree, all the way round. Every node gets passed <b>three times</b>: on its left side (arriving), underneath (between its left and right paths), and on its right side (leaving)."</li>
+      <li>On the last step: "Every node visited. 10, the root's right child, waited until the <b>whole</b> left side was finished. That's depth first."</li>
+    </ul>
+    <p>Then press <b>Play</b> once at <b>2×</b> so they see the whole lap in one go.</p>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="DFS" data-at="16">
+  <h2>When do you write the number down? <span class="say">same walk, three choices</span></h2>
+  <div class="tt" data-mode="walk" data-pick="pre,in,post"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The same walk three times. The only change is <b>when</b> we write a node down: when we arrive (pre), in between (in) or when we leave (post).</p>
+    <p><b>About 3 minutes.</b> The buttons at the top pick the moment. Each pick restarts the walk.</p>
+    <table style="border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Pick</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Writes it when the dot is…</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Order</th></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a;white-space:nowrap"><b>pre</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">on the left side (arriving, <b>before</b> its children)</td><td style="padding:4px 14px;border-bottom:1px solid #34405a;white-space:nowrap"><code>8 3 1 6 4 7 10 14 13</code></td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>in</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">underneath (<b>between</b> left and right)</td><td style="padding:4px 14px;border-bottom:1px solid #34405a;white-space:nowrap"><code>1 3 4 6 7 8 10 13 14</code></td></tr>
+      <tr><td style="padding:4px 14px"><b>post</b></td><td style="padding:4px 14px">on the right side (leaving, <b>after</b> its children)</td><td style="padding:4px 14px;white-space:nowrap"><code>1 4 7 6 3 13 14 10 8</code></td></tr>
+    </table>
+    <ul>
+      <li>Do <b>pre</b> first (Play at 2×). Then <b>in</b>: stop near the end and ask "notice anything about the numbers?" → <b>sorted</b>. "In-order on a BST gives sorted order, every time. Left is smaller, right is bigger, and we write each node between them."</li>
+      <li><b>post</b>: "Every node is written after both its children. The root, 8, is last."</li>
+      <li>Say: "pre, in, post = before, between, after. Same walk. That's why they're all called DFS."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="DFS" data-at="19">
+  <img src="../diagrams/TR1-03-subtrees.png" alt="The tree with root 8. A blue dashed box around 3's subtree (3, 1, 6, 4, 7) and a green dashed box around 10's subtree (10, 14, 13). Boxes on the right: dfs(8) looks at 8, then dfs(node.left) walks the blue tree whose root is 3, dfs(node.right) walks the green tree whose root is 10, and dfs(None) is an empty tree: if not node: return, the base case. A sticky note links it to the Recursion lecture: a base case plus a smaller problem.">
+  <div class="src">diagrams/TR1-03-subtrees.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The one idea that turns the walk into code: every child is the root of a smaller tree, so DFS can call itself (recursion).</p>
+    <p>Point at the blue box: "3 and everything under it is a whole tree on its own. Its root is 3."</p>
+    <p>Say: "So to walk 8's tree: walk the blue tree, look at 8, walk the green tree. And to walk the blue tree? Same thing, one level down."</p>
+    <p>Point at the red box: "Eventually we ask a function to walk <code>None</code>: an empty tree. Nothing to do: <code>return</code>. That's the <b>base case</b> from the Recursion lecture. It's the dead end in our maze."</p>
+    <p>Say: "Recursion = a base case + a smaller problem. Here the smaller problem is a smaller tree."</p>
+  </aside>
+</section>
+
+<section class="slide pad" data-seg="Code along: DFS" data-at="21">
+  <h2>DFS in-order, in Python <span class="say">dfs.py</span></h2>
+  <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="11" data-cols="1fr" data-run="python3 dfs.py">
+<script type="text/plain" data-file="dfs.py" data-step>from my_tree import bst</script>
+<script type="text/plain" data-file="dfs.py" data-step>def dfs_in_order(node):
+    if not node:
+        return</script>
+<script type="text/plain" data-file="dfs.py" data-step>    dfs_in_order(node.left)
+    print(node.value)
+    dfs_in_order(node.right)</script>
+<script type="text/plain" data-file="dfs.py" data-step>dfs_in_order(bst.root)</script>
+<script type="text/plain" data-file="dfs.py" data-expect>1
+3
+4
+6
+7
+8
+10
+13
+14</script>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> We write the curriculum's in-order DFS: 6 lines. Run it and the tree prints in sorted order.</p>
+    <p><b>** CODE ALONG, about 4 minutes. **</b> New file <code>dfs.py</code>. The function is the curriculum's, word for word.</p>
+    <div class="typecode"><p class="th">TYPE THIS, in order</p>
+    <p class="tf"><b>dfs.py</b> · part 1</p><pre>from my_tree import bst</pre>
+    <p class="tf">part 2: the base case (the dead end)</p>
+    <pre>def dfs_in_order(node):
+    if not node:
+        return</pre>
+    <p class="tf">part 3: left, this node, right</p>
+    <pre>    dfs_in_order(node.left)
+    print(node.value)
+    dfs_in_order(node.right)</pre>
+    <p class="tf">part 4: start at the root</p><pre>dfs_in_order(bst.root)</pre>
+    <p class="tf"><b>Ctrl+S</b>, then:</p><pre>python3 dfs.py</pre>
+    </div>
+    <ul>
+      <li>Part 2: "<code>if not node</code> is True when <code>node</code> is <code>None</code>: the empty tree. <code>return</code> with nothing = stop here, go back."</li>
+      <li>Part 3, point at each line: "walk the whole left tree · write this node down · walk the whole right tree". Same as the walk slide, with "in" picked.</li>
+      <li><b>Before running, ask chat</b> what prints. Then run: <code>1 3 4 6 7 8 10 13 14</code>, one per line (real python3). "Sorted, from a shuffled list."</li>
+      <li><b>Backup:</b> N types each part, R runs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="Code along: DFS" data-at="25">
+  <h2>Watch the call stack do the walking <span class="say">dfs.py, one line at a time</span></h2>
+  <div class="tt" data-mode="dfs" data-order="in"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Replay dfs.py line by line: the highlighted line, the node it's on, and the call stack. The stack is the explorer's trail.</p>
+    <p><b>About 3 minutes.</b> N / B / K. 58 steps: step through the first ~12 by hand, then Play at 2×.</p>
+    <table style="border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">On screen</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Means</th></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a;white-space:nowrap">yellow node + yellow frame</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">the call that's running right now</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a">blue nodes + grey frames</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">calls waiting for their child to finish ("waiting · line 7")</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a">thick blue edges</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">the path from the root: exactly what's on the stack</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a">red dashed "None"</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">a call on an empty child: line 5, return. The dead end.</td></tr>
+      <tr><td style="padding:4px 14px">green + number</td><td style="padding:4px 14px">printed, and in which order</td></tr>
+    </table>
+    <ul>
+      <li>Step 6 (<code>dfs_in_order(None)</code> on top): "1 has no left child. The call on None hits the base case and returns."</li>
+      <li>Step 7: point at line 8 lit and 1 turning green: "Back in dfs_in_order(1), left is done, so it prints 1."</li>
+      <li>Ask while 4 is on top: "How many calls are waiting?" → the stack shows 8, 3, 6 waiting. "The stack is the trail from the root to where we are. <b>One path</b>, never more."</li>
+      <li>Callback: "This is the same call stack as the Stacks and Queues lecture (a, b, c). Calls go on top, the top one runs, it comes off when it returns."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide pad" data-seg="Code along: DFS" data-at="28">
+  <h2>Move one line: pre-order and post-order <span class="say">orders.py</span></h2>
+  <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="5" data-cols="1fr" data-run="python3 orders.py">
+<script type="text/plain" data-file="orders.py" data-step>from my_tree import bst</script>
+<script type="text/plain" data-file="orders.py" data-step>def dfs_pre_order(node):
+    if not node:
+        return
+    print(node.value, end=" ")
+    dfs_pre_order(node.left)
+    dfs_pre_order(node.right)</script>
+<script type="text/plain" data-file="orders.py" data-step>def dfs_post_order(node):
+    if not node:
+        return
+    dfs_post_order(node.left)
+    dfs_post_order(node.right)
+    print(node.value, end=" ")</script>
+<script type="text/plain" data-file="orders.py" data-step>dfs_pre_order(bst.root)
+print()
+dfs_post_order(bst.root)
+print()</script>
+<script type="text/plain" data-file="orders.py" data-expect>8 3 1 6 4 7 10 14 13
+1 4 7 6 3 13 14 10 8 </script>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Two more DFS functions. Same three lines as in-order, but the print moves: first (pre-order) or last (post-order).</p>
+    <p><b>** CODE ALONG, about 3 minutes. **</b> New file <code>orders.py</code>. The curriculum names these but doesn't show them, so this is the demo.</p>
+    <div class="typecode"><p class="th">TYPE THIS, in order</p>
+    <p class="tf"><b>orders.py</b> · part 1</p><pre>from my_tree import bst</pre>
+    <p class="tf">part 2: print FIRST</p>
+    <pre>def dfs_pre_order(node):
+    if not node:
+        return
+    print(node.value, end=" ")
+    dfs_pre_order(node.left)
+    dfs_pre_order(node.right)</pre>
+    <p class="tf">part 3: print LAST</p>
+    <pre>def dfs_post_order(node):
+    if not node:
+        return
+    dfs_post_order(node.left)
+    dfs_post_order(node.right)
+    print(node.value, end=" ")</pre>
+    <p class="tf">part 4</p>
+    <pre>dfs_pre_order(bst.root)
+print()
+dfs_post_order(bst.root)
+print()</pre>
+    <p class="tf"><b>Ctrl+S</b>, then:</p><pre>python3 orders.py</pre>
+    </div>
+    <ul>
+      <li>Say: "<code>end=" "</code> means print a space instead of a new line, so the order fits on one line. The empty <code>print()</code> ends the line."</li>
+      <li>Real output: <code>8 3 1 6 4 7 10 14 13</code> then <code>1 4 7 6 3 13 14 10 8</code>. Same as the walk slide with pre and post picked.</li>
+      <li>Say: "Copy-paste in-order, move one line. That's the whole difference."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="Code along: DFS" data-at="31">
+  <h2>Same stack, different moment to print <span class="say">pick an order</span></h2>
+  <div class="tt" data-mode="dfs" data-order="pre" data-orders="pre,in,post"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The call stack replay again, now with an order picker, so they see that the stack moves exactly the same way and only the print line changes.</p>
+    <p><b>About 2 minutes.</b> Play <b>pre</b> at 2× for a few seconds. Switch to <b>post</b>: point at the code panel, "the print line moved to the bottom".</p>
+    <p>Ask: "Did the stack change between pre and post?" → No. Same calls, same order, same trail. Only <b>when</b> we print.</p>
+    <p>Skip this slide if you're behind: the Playground page has the same thing for homework.</p>
+  </aside>
+</section>
+
+<!-- ============ BFS (33–46) ============ -->
+<section class="slide" data-seg="BFS" data-at="33">
+  <h2>BFS: ripples, friends of friends, and a line</h2>
+  <div class="uses">
+    <div class="card green"><h3>Ripples</h3><p>Everything 1 step from the stone, then 2 steps, then 3. Never jump ahead.</p></div>
+    <div class="card green"><h3>LinkedIn</h3><p>Your friends are <b>1st</b>. Their friends are <b>2nd</b>. BFS finds all the 1sts before any 2nd.</p></div>
+    <div class="card green"><h3>The coffee line</h3><p>Who goes next? Whoever has waited <b>longest</b>. That's a <b>queue</b> (Stacks and Queues lecture).</p></div>
+  </div>
+  <ol class="steps" style="margin-top:22px">
+    <li>Put the root in line</li>
+    <li>Take the <b>front</b> of the line and visit it</li>
+    <li>Its children join the <b>back</b> of the line</li>
+    <li>Repeat until the line is empty</li>
+  </ol>
+  <p class="bottomline">Breadth first: finish a whole level before going one deeper.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> BFS in plain words: three pictures they know (ripples, LinkedIn connections, the coffee line), then the four rules.</p>
+    <p>Point at LinkedIn: "1st connections are level 1. 2nd connections are level 2. LinkedIn can only say '2nd' because it checked all your 1sts first."</p>
+    <p>Point at the coffee line: "BFS keeps a line of nodes waiting their turn. First in, first out. A queue."</p>
+    <p>Read the four rules. Say: "Rule 3 is the trick: children go to the <b>back</b>. So 8's children are visited before any grandchildren, because they joined the line first."</p>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="BFS" data-at="35">
+  <h2>Watch the line <span class="say">no code yet: just the queue</span></h2>
+  <div class="tt" data-mode="bfs" data-code="no"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> BFS with no code: watch nodes join the back of the queue and get served from the front, one level at a time.</p>
+    <p><b>About 3 minutes.</b> N / B / K. Point at the <b>QUEUE</b> strip under the tree: front on the left, back on the right (like the coffee line from the Stacks lecture).</p>
+    <ul>
+      <li>After 8 is visited: "8's children, 3 then 10, join the back."</li>
+      <li>After 3 is visited, ask: "The line is 10, 1, 6. Who's next?" → <b>10</b>: "it's been waiting longest, even though 1 and 6 are 3's children."</li>
+      <li>Point at the yellow level band: "We finish level 1 before anyone on level 2 is visited. Ripples."</li>
+      <li>Last step: order <code>8 3 10 1 6 14 4 7 13</code>, level by level, left to right.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide pad" data-seg="Code along: BFS" data-at="38">
+  <h2>BFS in Python <span class="say">queues.py · bfs.py</span></h2>
+  <div class="vscode" data-folder="dfs-and-bfs" data-terminal="one" data-term-lines="10" data-cols="0.82fr 1fr" data-run="python3 bfs.py">
+<script type="text/plain" data-file="queues.py" data-step>class Queue:
+    def __init__(self, items=None):
+        self._items = items if items else []</script>
+<script type="text/plain" data-file="queues.py" data-step>    def append(self, item):
+        self._items.append(item)</script>
+<script type="text/plain" data-file="queues.py" data-step>    def popleft(self):
+        return self._items.pop(0)</script>
+<script type="text/plain" data-file="bfs.py" data-step>from my_tree import bst
+from queues import Queue</script>
+<script type="text/plain" data-file="bfs.py" data-step>def bfs(root):
+    if not root:
+        return</script>
+<script type="text/plain" data-file="bfs.py" data-step>    queue = Queue([root])</script>
+<script type="text/plain" data-file="bfs.py" data-step>    while queue._items:
+        current = queue.popleft()
+        print(current.value)</script>
+<script type="text/plain" data-file="bfs.py" data-step>        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)</script>
+<script type="text/plain" data-file="bfs.py" data-step>bfs(bst.root)</script>
+<script type="text/plain" data-file="bfs.py" data-expect>8
+3
+10
+1
+6
+14
+4
+7
+13</script>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> A small Queue class (the Stacks lecture's Queue with the names the curriculum's code uses), then the curriculum's BFS function, word for word. Run it: level by level.</p>
+    <p><b>** CODE ALONG, about 5 minutes. **</b></p>
+    <div class="typecode"><p class="th">TYPE THIS, in order</p>
+    <p class="tf"><b>queues.py</b> · part 1</p>
+    <pre>class Queue:
+    def __init__(self, items=None):
+        self._items = items if items else []</pre>
+    <p class="tf">part 2: join the back</p>
+    <pre>    def append(self, item):
+        self._items.append(item)</pre>
+    <p class="tf">part 3: leave the front</p>
+    <pre>    def popleft(self):
+        return self._items.pop(0)</pre>
+    <p class="tf"><b>bfs.py</b> · part 4</p>
+    <pre>from my_tree import bst
+from queues import Queue</pre>
+    <p class="tf">part 5</p>
+    <pre>def bfs(root):
+    if not root:
+        return</pre>
+    <p class="tf">part 6: the root starts the line</p><pre>    queue = Queue([root])</pre>
+    <p class="tf">part 7: serve the front</p>
+    <pre>    while queue._items:
+        current = queue.popleft()
+        print(current.value)</pre>
+    <p class="tf">part 8: children join the back</p>
+    <pre>        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)</pre>
+    <p class="tf">part 9</p><pre>bfs(bst.root)</pre>
+    <p class="tf"><b>Ctrl+S</b> both, then:</p><pre>python3 bfs.py</pre>
+    </div>
+    <ul>
+      <li><b>queues.py</b>, say: "The curriculum's BFS uses a <code>Queue</code> with <code>append</code>, <code>popleft</code> and <code>_items</code> but doesn't show the class. It's our Queue from the Stacks lecture: <code>append</code> = addRight, <code>popleft</code> = removeLeft. Those are also the names Python's <code>deque</code> uses." <code>pop(0)</code> stays (you know it's O(n) from that lecture).</li>
+      <li><code>items=None</code>: "start with the list we pass in, or an empty one". <code>Queue([root])</code> = a line with one person in it.</li>
+      <li><code>while queue._items:</code> "a non-empty list is True, an empty list is False: keep going while someone is in line."</li>
+      <li>Name the file <b>queues.py</b>, never <code>queue.py</code> (that name hides Python's own <code>queue</code> module).</li>
+      <li><b>Ask before running.</b> Real output: <code>8 3 10 1 6 14 4 7 13</code>, one per line.</li>
+      <li>Point out: <b>no recursion</b>. BFS is a loop plus a queue.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="Code along: BFS" data-at="43">
+  <h2>Watch bfs.py run <span class="say">the code, the tree and the queue</span></h2>
+  <div class="tt" data-mode="bfs"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Replay bfs.py line by line: which line runs, who is current, and how the queue changes.</p>
+    <p><b>About 3 minutes.</b> N / B / K. 37 steps; by hand for the first loop (8), then Play.</p>
+    <ul>
+      <li>Line 8: "the line starts with just the root."</li>
+      <li>Line 11: point at the queue: "<code>popleft</code> takes the front. 8 leaves the line and becomes <code>current</code>."</li>
+      <li>Lines 15 and 17: point at the back of the queue: "the children join the back."</li>
+      <li>A leaf (1): "no left, no right: lines 15 and 17 are skipped, nobody joins."</li>
+      <li>Last step, line 10: "the list is empty, so it's False: the while stops."</li>
+    </ul>
+    <p>Compare to DFS: "No call stack here, only one function call. The <b>queue</b> does the remembering."</p>
+  </aside>
+</section>
+
+<!-- ============ COMPARE (46–56) ============ -->
+<section class="slide diagram" data-seg="Compare" data-at="46">
+  <img src="../diagrams/TR1-02-two-explorers.png" alt="Two copies of the tree. Left, blue, DFS the maze explorer, numbered in visiting order 8 #1, 3 #2, 1 #3, 6 #4, 4 #5, 7 #6, 10 #7, 14 #8, 13 #9: go deep on the left first, back up at a dead end. Right, green, BFS ripples in a pond, colored by level and numbered 8 #1, 3 #2, 10 #3, 1 #4, 6 #5, 14 #6, 4 #7, 7 #8, 13 #9. Footers: DFS remembers its trail with a stack (the call stack); BFS remembers who is waiting with a queue.">
+  <div class="src">diagrams/TR1-02-two-explorers.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Both walks side by side on one picture, numbered, as the summary of everything so far.</p>
+    <p>Point at 10 on both: "DFS visits 10 seventh: it finished the whole left side first. BFS visits 10 third: it's only one step from the root."</p>
+    <p>The DFS numbers are pre-order (visit when you arrive), the usual way to search.</p>
+    <p>Point at the footers: "Stack for DFS, queue for BFS. That one choice is the whole difference."</p>
+  </aside>
+</section>
+
+<section class="slide trace" data-seg="Compare" data-at="47">
+  <h2>Race: who finds it first? <span class="say">one check per press</span></h2>
+  <div class="tt" data-mode="race" data-targets="10,7,13"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Both search our tree for the same number at the same time. Sometimes DFS wins, sometimes BFS: it depends where the number is.</p>
+    <p><b>About 2 minutes.</b> Pick the number at the top. <b>Ask chat to predict</b> before each race.</p>
+    <table style="border-collapse:collapse;margin:6px 0">
+      <tr><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Find</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">DFS</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">BFS</th><th style="text-align:left;padding:4px 14px;border-bottom:1px solid #34405a">Why</th></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>10</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">7</td><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>3</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">close to the root: BFS wins</td></tr>
+      <tr><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>7</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a"><b>6</b></td><td style="padding:4px 14px;border-bottom:1px solid #34405a">8</td><td style="padding:4px 14px;border-bottom:1px solid #34405a">deep on the left: DFS wins</td></tr>
+      <tr><td style="padding:4px 14px"><b>13</b></td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">9</td><td style="padding:4px 14px">visited last by both: a tie</td></tr>
+    </table>
+    <ul>
+      <li>Point at "remembering" under each tree: DFS holds the path (at most 4 here), BFS holds the waiting line (at most 3 here). "On a tiny tree it's close. Next slide: on a big tree it isn't."</li>
+      <li>Say: "This is a search for <b>any</b> tree. For a BST you'd just use the BST rule and go straight there. We race on it because it's the tree we have."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Compare" data-at="49">
+  <h2>DFS vs BFS, side by side</h2>
+  <table class="dbt cmp">
+    <tr><th>Scenario / Goal</th><th>DFS</th><th>BFS</th></tr>
+    <tr><td>Traversal order</td><td>Deep before wide</td><td>Level by level</td></tr>
+    <tr><td>Primary data structure</td><td>Call stack (recursion)</td><td>Queue</td></tr>
+    <tr><td>Memory usage</td><td>Lower (single path stored)</td><td>Higher (stores entire level)</td></tr>
+    <tr><td>Works well for deep solutions</td><td>✅ Yes</td><td>❌ Not ideal</td></tr>
+    <tr><td>Finds shortest path in unweighted tree</td><td>❌ No</td><td>✅ Yes</td></tr>
+    <tr><td>Easy recursive implementation</td><td>✅ Very</td><td>❌ No</td></tr>
+    <tr><td>Used in BST sorted traversal</td><td>✅ In-order DFS</td><td>❌ Not applicable</td></tr>
+    <tr><td>Common interview usage</td><td>✅ Very common</td><td>✅ Very common</td></tr>
+  </table>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The curriculum's comparison table, row by row, pointing back at what we watched.</p>
+    <p><b>About 2 minutes.</b> Link each row to a slide:</p>
+    <ul>
+      <li><b>Memory:</b> "DFS keeps one path: in a balanced tree of a million nodes that's about 20 calls. BFS keeps a whole level: the bottom level of that tree is about <b>half a million</b> nodes waiting in the queue."</li>
+      <li><b>Shortest path:</b> "BFS reaches everything 1 step away before anything 2 steps away. So the first time BFS finds something, it took the fewest steps. LinkedIn's '2nd' works this way."</li>
+      <li><b>Sorted:</b> the in-order run printed 1 to 14.</li>
+      <li><b>Interviews:</b> "Both, a lot. Your homework tonight is one of each."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-seg="When to use them" data-at="51">
+  <h2>When do you need DFS or BFS at all?</h2>
+  <div class="cols wide-left" style="gap:40px">
+    <div>
+      <p style="font-size:27px;margin:0 0 12px">Whenever data <b>branches</b>, and you have to <b>visit every part</b> or <b>search</b> it:</p>
+      <ul class="small">
+        <li>Folders inside folders (your file explorer)</li>
+        <li>Web pages that link to pages (a search engine's crawler)</li>
+        <li>People who know people (social networks)</li>
+        <li>Moves that lead to moves (chess, puzzles, mazes)</li>
+        <li>Roads between places (maps)</li>
+        <li>Any tree: menus, comment replies, the HTML on a page</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>When you don't need them</h3>
+      <p>Finding <b>one value in a BST</b>: the left/right rule takes you straight there. That's the BST search, not DFS or BFS.</p>
+      <p>A plain <b>list</b>: just loop over it.</p>
+    </div>
+  </div>
+  <p class="bottomline">No shortcut to the answer, and the data branches? Pick DFS or BFS.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The big picture: what kinds of problems need DFS or BFS at all, and when you don't need either.</p>
+    <p>Say: "Trees are just the start. Each thing on the left is a tree or a graph: things connected to other things."</p>
+    <p>Ask chat: "Which of these have you used today?" (the file explorer, web pages, a map app.)</p>
+    <p>Point at the card: "If there's a shortcut, use it. A BST search for 7 goes 8 → 3 → 6 → 7: four checks, no queue, no visiting everything. DFS and BFS are for when there's <b>no rule</b> telling you which way to go, or you need <b>everything</b>."</p>
+    <p>Graphs (where things can loop back) need one extra thing, a "visited" set, so you don't go round in circles. That's a future lecture; just name it if asked.</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="When to use them" data-at="53">
+  <h2>Reach for DFS when… reach for BFS when…</h2>
+  <div class="two">
+    <div class="card blue"><h3>DFS (deep first)</h3>
+      <ul>
+        <li>You need a <b>whole path</b>: get out of a maze, solve a sudoku (try, go deeper, undo)</li>
+        <li>You want a BST <b>sorted</b>: in-order</li>
+        <li>Children must be done <b>before the parent</b>: folder sizes, deleting a tree (post-order)</li>
+        <li>Parents <b>before children</b>: copy or save a tree (pre-order)</li>
+        <li>The tree is very <b>wide</b> and memory matters</li>
+      </ul></div>
+    <div class="card green"><h3>BFS (level by level)</h3>
+      <ul>
+        <li>The <b>fewest steps</b>: fewest moves in a game, fewest stops on the subway</li>
+        <li>The <b>closest</b> match: the nearest coffee shop, friends of friends</li>
+        <li>Anything <b>by level</b>: print a tree one row at a time (tonight's homework)</li>
+        <li>The answer is probably <b>near the start</b> and the tree is very deep</li>
+      </ul></div>
+  </div>
+  <p class="bottomline">DFS answers "what's down this path?" BFS answers "what's nearest?"</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Concrete reasons to pick each one. Every bullet links back to something we saw today.</p>
+    <p><b>About 2 minutes.</b> Don't read every bullet: pick two per side and connect them.</p>
+    <ul>
+      <li>Sudoku: "Put a number in, go deeper, and if you get stuck, undo back to the last choice. That's the maze rule. It's called <b>backtracking</b>."</li>
+      <li>Folder sizes: "A folder's size = its files + all its sub-folders. You need the children's sizes first, so the parent comes last: post-order."</li>
+      <li>Fewest stops: "BFS checks everything 1 stop away, then 2 stops. The first time it reaches the airport, that's the fewest stops."</li>
+      <li>Wide vs deep: "Wide tree → BFS's queue gets huge → DFS. Very deep tree with the answer near the top → DFS could wander far down the wrong path → BFS."</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="When to use them" data-at="55">
+  <img src="../diagrams/TR1-04-which-one.png" alt="Flowchart: DFS or BFS? Ask what the answer looks like. First: do you need to look at the nodes at all (a BST search for one value does not)? If yes: is the answer the closest one, the fewest steps, or everything on level k? Yes leads to BFS (queue, level by level). No leads to: do you need a whole path, a sorted BST, or children done before the parent? Yes leads to DFS (recursion; in-order sorted, post-order kids first). No leads to: just visit everything once (count, sum, print all)? Either works; DFS is shorter to write. Side boxes list BFS examples (fewest moves, friends of friends, nearest coffee shop, print level by level) and DFS examples (maze or sudoku, folder sizes, print a BST sorted).">
+  <div class="src">diagrams/TR1-04-which-one.tldr</div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> One flowchart to decide: ask what the answer looks like (closest? a path? sorted?), then pick.</p>
+    <p>Walk the arrows once with an example: "Print a BST smallest to largest. Closest or fewest? No. Sorted BST? Yes: DFS, in-order."</p>
+    <p>Point at the purple box: "Count every node, add up every value? Either works. Most people write DFS because it's 4 lines of recursion."</p>
+    <p>Say: "Keep this open for the activity."</p>
+  </aside>
+</section>
+
+<!-- ============ ACTIVITY (56–62) ============ -->
+<section class="slide activity" data-seg="Activity: DFS or BFS?" data-at="56">
+  <h2>Activity: DFS or BFS?</h2>
+  <div class="countdown" data-sec="360"></div>
+  <ol class="steps">
+    <li>A real problem appears</li>
+    <li>In chat on "go": <b>DFS</b> or <b>BFS</b>?</li>
+    <li>Then say why: does it need the nearest, a path, a level, or children first?</li>
+  </ol>
+  <p class="muted small" style="margin-top:24px">Page: activity-dfs-or-bfs/</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Activity: a real problem appears, and everyone answers DFS or BFS in the chat, then gives the reason.</p>
+    <p>About 35 seconds a card; the first 6 are the core set. Space reveals. Answer key in the teacher guide.</p>
+    <p>Card 6 is tonight's second homework problem and card 10 is the first: give the idea, not the code.</p>
+  </aside>
+</section>
+
+<!-- ============ WRAP UP (62–65) ============ -->
+<section class="slide" data-seg="Wrap up" data-at="62">
+  <h2>The docs have the rest</h2>
+  <div class="cols" style="grid-template-columns: 0.75fr 1.5fr; gap:32px">
+    <div>
+      <ul class="small">
+        <li><code>collections.deque</code> is Python's real queue: <code>append</code> and <code>popleft</code>, both fast</li>
+        <li>Same names as our Queue, so <code>bfs.py</code> works with it</li>
+        <li>The tutorial shows why <code>pop(0)</code> on a list is slow</li>
+      </ul>
+      <div class="card green" style="margin-top:18px; padding:16px 20px"><p style="font-size:24px; margin:0"><b>Homework tip:</b> before you code, ask: "do I need levels (BFS) or depth (DFS)?"</p></div>
+    </div>
+    <div class="docs">
+      <div class="docs-tabs"><button type="button" data-src="https://docs.python.org/3/library/collections.html#deque-objects" class="on">collections.deque</button><button type="button" data-src="https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues">Lists as queues</button><a href="https://docs.python.org/3/library/collections.html#deque-objects" target="_blank" rel="noopener">Open ↗</a></div>
+      <iframe src="https://docs.python.org/3/library/collections.html#deque-objects" loading="lazy" title="Python docs: collections.deque"></iframe>
+      <div class="url">https://docs.python.org/3/library/collections.html#deque-objects</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Where to look things up: Python's deque is the real queue for BFS, with the same append and popleft names we used.</p>
+    <p><b>About 1 minute.</b> On <b>collections.deque</b>, point at <code>append</code> and <code>popleft</code>: "the exact names in our bfs.py. Swap <code>from queues import Queue</code> for <code>from collections import deque</code> and it's fast."</p>
+    <p>(Only the <code>while queue._items</code> line would change, to <code>while queue</code>: a deque has no <code>_items</code>. Mention only if asked.)</p>
+    <p>Click <b>Lists as queues</b>: "lists are not efficient for this purpose". Same point as the Stacks lecture.</p>
+    <p><b>Arrow keys:</b> after you click inside the docs, the arrows scroll the docs. Click the slide outside the docs (or use the presenter's Next) to move on.</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Wrap up" data-at="63">
+  <h2>Homework</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1.05fr; gap:32px; align-items:start">
+    <div>
+      <p class="small" style="margin-bottom:10px">Top to bottom: each one is a little harder.</p>
+      <ol class="small" style="padding-left:1.2em">
+        <li><b>Depth of Binary Tree</b> (NeetCode): how many levels deep is the deepest leaf?</li>
+        <li><b>Binary Tree Level Order Traversal</b> (LeetCode): the values, one list per level</li>
+      </ol>
+      <div class="card green" style="margin-top:20px; padding:16px 20px"><p style="font-size:22px; margin:0">1: ask each child how deep <b>it</b> is (DFS).<br>2: BFS, but know where each level <b>ends</b>.</p></div>
+    </div>
+    <table class="dbt names">
+      <tr><th>Today</th><th>LeetCode / NeetCode</th></tr>
+      <tr><td>node.value</td><td>node.val</td></tr>
+      <tr><td>bst.root</td><td>root (they give it to you)</td></tr>
+      <tr><td>print(...)</td><td>return the answer</td></tr>
+      <tr><td>our Queue</td><td>collections.deque</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> The two homework problems, in the curriculum's order, with a hint each and the name changes the sites use.</p>
+    <p>Full steps on the class site (Homework). Both sites have a <b>Run</b> button with their own tests.</p>
+    <ul>
+      <li>Point at the table: "Their nodes say <code>val</code>, not <code>value</code>. They hand you the root. You <b>return</b> the answer instead of printing it."</li>
+      <li>Depth hint: "An empty tree is 0 deep. Any other tree is 1 + the deeper of its two subtrees." Don't write it for them.</li>
+      <li>Level order hint: "At the start of each loop, the queue holds exactly one whole level. How many is that? <code>len</code>." Don't say more.</li>
+      <li>Say: "Use the Playground page on the class site: put in your own numbers and step through BFS to see where each level ends."</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+<script>
+  // "The docs have the rest": the tab buttons switch the embedded page
+  document.querySelectorAll('.docs').forEach((d) => {
+    const frame = d.querySelector('iframe'), open = d.querySelector('.docs-tabs a'), url = d.querySelector('.url')
+    d.querySelectorAll('.docs-tabs button').forEach((b) => b.onclick = () => {
+      d.querySelectorAll('.docs-tabs button').forEach((x) => x.classList.toggle('on', x === b))
+      frame.src = open.href = url.textContent = b.dataset.src
+      b.blur()
+    })
+  })
+</script>
+<script src="../shared/deck.js?v=1"></script>
+<script src="../shared/codepad.js?v=1"></script>
+<script src="../shared/treetrace.js?v=1"></script>
+</body>
+</html>
